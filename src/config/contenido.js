@@ -126,6 +126,8 @@ export const DUDA = {
 export const DESTACADOS = {
   titulo: 'Los más pedidos',
   bajada: 'Los que vuelan cada mes. Si dudás, empezá por acá.',
+  // Nombre del selector de abajo (lo lee el lector de pantalla).
+  selector: 'Elegir entre los más pedidos',
 };
 
 /**

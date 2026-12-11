@@ -236,6 +236,31 @@ export default function Destacados({ products, onOpen, onElegir, cargando = fals
   const hayPaginas = !cargando && total > visibles;
   const hasta = Math.min(total, activa + visibles);
 
+  // La pista: el tramo tocado sale de la posicion del dedo (los tramos miden
+  // lo mismo, flex: 1), igual que cuando cada uno era un boton. `tope` es la
+  // primera tarjeta de la ultima tanda: mas alla la fila ya no corre.
+  const tope = Math.max(0, total - visibles);
+  function tocarPista(e) {
+    if (!hayPaginas) return;
+    const caja = e.currentTarget.getBoundingClientRect();
+    if (!caja.width) return;
+    const i = Math.floor(((e.clientX - caja.left) / caja.width) * total);
+    irA(Math.min(tope, Math.max(0, i)));
+  }
+  // Con teclado, como cualquier slider: flechas de a una, Inicio y Fin.
+  function teclaPista(e) {
+    if (!hayPaginas) return;
+    const destino = {
+      ArrowRight: activa + 1, ArrowUp: activa + 1,
+      ArrowLeft: activa - 1, ArrowDown: activa - 1,
+      PageUp: activa + visibles, PageDown: activa - visibles,
+      Home: 0, End: tope,
+    }[e.key];
+    if (destino === undefined) return;
+    e.preventDefault();
+    irA(Math.min(tope, Math.max(0, destino)));
+  }
+
   return (
     <section className={s.section} ref={seccionRef}>
       <div className={s.pano} data-pano="arriba" aria-hidden="true" />
@@ -297,26 +322,36 @@ export default function Destacados({ products, onOpen, onElegir, cargando = fals
           </div>
 
           {/* El selector: contador que rueda y una pista con la pildora que
-              corre con la fila. Cada tramo de la pista lleva a su tarjeta. */}
+              corre con la fila. Tocar un tramo de la pista lleva a su tarjeta.
+              La pista es UN solo control (slider) y los tramos son dibujo: con
+              14 destacados, a 390 px cada tramo mide unos 20 px de ancho y axe
+              (target-size) pide 24 x 24, o 24 px de aire entre centros. Uno
+              solo de ~280 x 44 cumple, el dedo cae igual en el tramo que toca,
+              y con teclado se recorre con las flechas. */}
           <div className={`${s.selector} ${hayPaginas ? '' : s.selectorOculto}`} aria-hidden={!hayPaginas || undefined}>
             <span className={`${s.contador} tnum`} aria-hidden="true">
               <span className={s.rueda}><span key={activa} className={s.cifra}>{dos(activa + 1)}</span></span>
               {visibles > 1 && <span className={s.rueda}>{' a '}<span key={`h${hasta}`} className={s.cifra}>{dos(hasta)}</span></span>}
               <span className={s.de}>/ {dos(total)}</span>
             </span>
-            <div className={s.pista}>
+            <div
+              className={s.pista}
+              role="slider"
+              tabIndex={hayPaginas ? 0 : -1}
+              aria-label={DESTACADOS.selector}
+              aria-orientation="horizontal"
+              aria-valuemin={1}
+              aria-valuemax={tope + 1}
+              aria-valuenow={Math.min(activa, tope) + 1}
+              aria-valuetext={destacados[activa] ? `${tituloDe(destacados[activa])}, ${activa + 1} de ${total}` : undefined}
+              onClick={tocarPista}
+              onKeyDown={teclaPista}
+            >
               <span className={s.riel} aria-hidden="true">
                 <span ref={pildoraRef} className={s.pildora} style={{ width: `${(visibles / Math.max(1, total)) * 100}%` }} />
               </span>
-              {!cargando && destacados.map((p, i) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className={s.tramo}
-                  onClick={() => irA(Math.min(i, Math.max(0, total - visibles)))}
-                  aria-label={`Ir a ${tituloDe(p)}`}
-                  tabIndex={hayPaginas ? undefined : -1}
-                />
+              {!cargando && destacados.map((p) => (
+                <span key={p.id} className={s.tramo} aria-hidden="true" />
               ))}
             </div>
           </div>

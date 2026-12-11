@@ -1,6 +1,5 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { supabase, authHelpers } from '../lib/supabase'
-import { ADMIN_EMAILS } from '../data/constants'
 import { vaciarCache } from '../lib/cachePanel'
 
 const AuthContext = createContext({})
@@ -43,12 +42,50 @@ export function AuthProvider({ children }) {
     return () => { subscription.unsubscribe(); clearTimeout(t) }
   }, [])
 
-  const isAdmin = !!user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase())
+  // ¿Es admin? Se lo pregunto a la base con es_admin(), la misma función que
+  // decide las políticas RLS: así el panel y la base no pueden discrepar y el
+  // email del admin no viaja en el JS público (una lista acá, o una VITE_,
+  // termina igual en el bundle que baja cualquiera).
+  // El resultado queda atado al id del usuario: mientras no hay respuesta para
+  // ESTE usuario, el panel sigue "cargando" (no parpadea el "sin acceso" ni
+  // entra nadie). Un error no da acceso: se muestra y se puede reintentar.
+  // Esto es solo la puerta visual; lo que protege los datos sigue siendo RLS.
+  const [permiso, setPermiso] = useState(null) // { id, admin } | { id, error }
+  const [intento, setIntento] = useState(0)
+  const userId = user?.id ?? null
+
+  useEffect(() => {
+    if (!userId) return undefined
+    let vigente = true
+    const preguntar = async () => {
+      try {
+        const { data, error } = await supabase.rpc('es_admin')
+        if (error) throw error
+        if (vigente) setPermiso({ id: userId, admin: data === true })
+      } catch (error) {
+        console.error('es_admin:', error)
+        if (vigente) setPermiso({ id: userId, error: true })
+      }
+    }
+    preguntar()
+    return () => { vigente = false }
+  }, [userId, intento])
+
+  const permisoDeEste = userId && permiso?.id === userId ? permiso : null
+  const verificando = !!userId && !permisoDeEste
+  const isAdmin = permisoDeEste?.admin === true
+  const errorPermiso = !!permisoDeEste?.error
+  const reintentarPermiso = useCallback(() => {
+    setPermiso(null)
+    setIntento((n) => n + 1)
+  }, [])
 
   const value = {
     user,
-    loading,
+    loading: loading || verificando,
     isAdmin,
+    errorPermiso,
+    reintentarPermiso,
     signInWithGoogle: authHelpers.signInWithGoogle,
     signOut: async () => { vaciarCache(); return authHelpers.signOut() },
   }

@@ -11,7 +11,7 @@ import s from './Auth.module.css'
 const qaBypass = import.meta.env.DEV && new URLSearchParams(window.location.search).has('qa')
 
 export default function AuthGate({ children }) {
-  const { user, isAdmin, loading, signOut } = useAuth()
+  const { user, isAdmin, loading, errorPermiso, reintentarPermiso, signOut } = useAuth()
 
   if (qaBypass) return children
 
@@ -27,6 +27,27 @@ export default function AuthGate({ children }) {
     // Sin pantalla de registro: el panel es de una sola cuenta y cualquier
     // alta nueva quedaba como usuario huérfano sin acceso.
     return <Login />
+  }
+
+  // Logueado, pero la base no contestó si es admin (sin conexión, sesión
+  // vencida). No se entra: se ofrece reintentar o salir.
+  if (errorPermiso) {
+    return (
+      <div className={s.screen}>
+        <div className={`${s.card} glass-strong`}>
+          <h1 className={s.title}>Panel privado</h1>
+          <p className={s.subtitle}>
+            No pude comprobar el acceso de <strong>{user.email}</strong>. Revisá la conexión y probá de nuevo.
+          </p>
+          <button className={`${s.btn} ${s.primary}`} onClick={reintentarPermiso}>
+            Probar de nuevo
+          </button>
+          <button className={s.btn} onClick={signOut}>
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+    )
   }
 
   // Logueado pero sin permiso de admin.

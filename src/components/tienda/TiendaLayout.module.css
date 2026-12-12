@@ -169,11 +169,14 @@
   display: flex; flex-direction: column; align-items: center; gap: 8px;
 }
 /* "Aviso" en Figtree seminegrita, sin versalitas espaciadas: la portada
-   admite un solo rotulo asi (E3-B8) y ya lo usa el sello de Navidad. */
-.ftitulo {
+   admite un solo rotulo asi (E3-B8) y ya lo usa el sello de Navidad.
+   Es un h2 (orden de titulos) y `.tienda h2` (0,1,1) le pondria la letra,
+   interlineado y sombra: `.legal .ftitulo` (0,2,0) le gana y lo deja igual
+   que cuando era h4. */
+.legal .ftitulo {
   font-family: var(--f-body); font-weight: 600; font-size: 0.8125rem;
   letter-spacing: 0.01em; line-height: 16px;
-  color: var(--crema-suave); margin: 0;
+  color: var(--crema-suave); margin: 0; text-shadow: none;
 }
 .legal p {
   font-size: 0.75rem; line-height: 1.55; color: rgba(231, 207, 198, 0.74);

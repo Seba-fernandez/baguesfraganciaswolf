@@ -6,8 +6,10 @@
 // directo (no lo permiten, y la politica de seguridad de la tienda tampoco deja
 // cargar fotos de otros sitios): lo hace esta funcion, que vive en Supabase.
 //
-// Solo la usa la cuenta de la tienda (se valida el token y el email). Solo lee:
-// no guarda nada. Solo pide a las dos tiendas y a su CDN de fotos.
+// Solo la usa la cuenta de la tienda: el token de quien llama se le pasa a
+// es_admin() de la base (la misma funcion de las politicas RLS), asi el email
+// del admin no esta escrito aca. Solo lee: no guarda nada. Solo pide a las dos
+// tiendas, a su CDN de fotos y a la propia base (para es_admin).
 //
 //   GET ?accion=buscar&linea=bagues&q=Niza   -> [{ titulo, sku, descripcion, imagenes }]
 //   GET ?accion=imagen&url=https://cdn.shopify.com/...  -> la imagen
@@ -19,7 +21,6 @@ const TIENDAS: Record<string, string> = {
   unlock: 'https://unlock.com.ar',
 };
 const HOSTS_DE_FOTOS = ['cdn.shopify.com', 'bagues.com.ar', 'unlock.com.ar'];
-const ADMIN = 'sebixtar@gmail.com';
 const MAX_IMAGEN = 8 * 1024 * 1024;
 const UNA_HORA = 60 * 60 * 1000;
 
@@ -43,15 +44,28 @@ function cabeceras(req: Request, extra: Record<string, string> = {}) {
   };
 }
 
-function emailDelToken(req: Request): string | null {
-  const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-  const partes = token.split('.');
-  if (partes.length !== 3) return null;
+// ¿Quien llama es el admin? Se lo pregunta a la base con su mismo token:
+// PostgREST verifica la firma del JWT y es_admin() mira el email que trae.
+// Cualquier falla (sin token, base caida, respuesta rara) es un no.
+// SUPABASE_URL y SUPABASE_ANON_KEY las pone Supabase en toda funcion. La
+// clave publica va primero la que manda el panel (la misma con la que ya habla
+// con la base); una clave ajena no sirve: la rechaza nuestra propia base.
+async function esAdmin(req: Request): Promise<boolean> {
+  const autorizacion = req.headers.get('authorization') || '';
+  if (!/^Bearer\s+[\w-]+\.[\w-]+\.[\w-]+$/i.test(autorizacion)) return false;
+  const base = Deno.env.get('SUPABASE_URL');
+  const clave = req.headers.get('apikey') || Deno.env.get('SUPABASE_ANON_KEY');
+  if (!base || !clave) return false;
   try {
-    const json = atob(partes[1].replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(partes[1].length / 4) * 4, '='));
-    return JSON.parse(json).email ?? null;
+    const r = await fetch(`${base}/rest/v1/rpc/es_admin`, {
+      method: 'POST',
+      headers: { apikey: clave, Authorization: autorizacion, 'Content-Type': 'application/json' },
+      body: '{}',
+      signal: AbortSignal.timeout(8000),
+    });
+    return r.ok && (await r.json()) === true;
   } catch {
-    return null;
+    return false;
   }
 }
 
@@ -100,7 +114,7 @@ Deno.serve(async (req) => {
   const json = (cuerpo: unknown, estado = 200) =>
     new Response(JSON.stringify(cuerpo), { status: estado, headers: cabeceras(req, { 'Content-Type': 'application/json' }) });
 
-  if (emailDelToken(req) !== ADMIN) return json({ error: 'Solo la cuenta de la tienda' }, 403);
+  if (!(await esAdmin(req))) return json({ error: 'Solo la cuenta de la tienda' }, 403);
   const url = new URL(req.url);
   const accion = url.searchParams.get('accion');
 

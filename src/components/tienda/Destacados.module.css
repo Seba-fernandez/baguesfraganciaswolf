@@ -264,7 +264,10 @@
 .cifra { display: inline-block; animation: rueda 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes rueda { from { transform: translate3d(0, 70%, 0); opacity: 0; } to { transform: none; opacity: 1; } }
 .de { margin-left: 0.5em; color: var(--crema-suave); }
-.pista { position: relative; flex: 1; height: 44px; display: flex; max-width: 420px; }
+/* La pista es el unico control del selector (slider): mide todo su ancho por
+   44 px de alto, asi pasa el minimo de 24 x 24 aunque haya 14 tramos. */
+.pista { position: relative; flex: 1; height: 44px; display: flex; max-width: 420px; cursor: pointer; border-radius: 4px; }
+.pista:focus-visible { outline: 2px solid var(--crema); outline-offset: -8px; }
 .riel {
   position: absolute; left: 0; right: 0; top: 50%; height: 1px; margin-top: -0.5px;
   background: rgba(250, 239, 234, 0.22);
@@ -274,15 +277,15 @@
   background: var(--crema);
   will-change: transform;
 }
-/* Cada tramo es un boton de 44 px de alto: el dedo cae siempre en alguno. */
-.tramo { flex: 1; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
+/* Cada tramo es dibujo (el punto al pasar el mouse); el toque lo resuelve la
+   pista por la posicion del dedo. */
+.tramo { flex: 1; height: 100%; position: relative; }
 .tramo::after {
   content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px;
   border-radius: 50%; background: var(--crema); opacity: 0; transform: scale(0.5);
   transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
 @media (hover: hover) { .tramo:hover::after { opacity: 0.8; transform: scale(1.6); } }
-.tramo:focus-visible { outline: 2px solid var(--crema); outline-offset: -8px; border-radius: 4px; }
 
 /* Tarjetas de espera, mientras llega la base: mismo 3:4 y casi el mismo alto. */
 .espera { cursor: default; }

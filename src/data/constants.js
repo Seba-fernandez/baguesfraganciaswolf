@@ -3,9 +3,9 @@
 // DB (Postgres) usa snake_case; acá se mapea a config de UI.
 // ============================================================================
 
-// Emails con acceso al panel. Debe coincidir con la función es_admin() de la DB
-// (supabase/migrations/0003 y 0006).
-export const ADMIN_EMAILS = ['sebixtar@gmail.com'];
+// Quién entra al panel lo decide la base: es_admin() (la misma función de las
+// políticas RLS), que el panel consulta en contexts/AuthContext.jsx. No hay
+// lista de emails acá: este archivo termina en el JS público.
 
 // ---------- ESTADOS DE PEDIDO ------------------------------------------------
 // orden: posición de la columna en el tablero.  hint: qué significa.

@@ -253,8 +253,11 @@ export default function TiendaLayout({ children, ficha = null, hoja = null, capa
           )}
         </nav>
 
+        {/* h2 y no h4: el titulo anterior de la pagina es un h2 (la ultima
+            seccion del main) y saltar de nivel lo marca axe (heading-order).
+            Se ve igual: el estilo va por la clase, no por la etiqueta. */}
         <div className={`tw ${s.legal}`}>
-          <h4 className={s.ftitulo}>{LEGAL.titulo}</h4>
+          <h2 className={s.ftitulo}>{LEGAL.titulo}</h2>
           {LEGAL.parrafos.map((parrafo) => (
             <p key={parrafo.slice(0, 24)}>{parrafo}</p>
           ))}

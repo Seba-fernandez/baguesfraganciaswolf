@@ -63,10 +63,15 @@ export default function Hero({
   const NAV_PLACA = NAV && (!datosListos || parNavidad > 0 || Boolean(oferta));
   const placaAntes = parNavidad ? parNavidad : oferta?.antes;
   const placaAhora = parNavidad ? precioCadaUno(parNavidad) : oferta?.ahora;
-  const placaOferta = parNavidad ? INICIO_NAVIDAD.oferta : oferta ? INICIO_NAVIDAD.descuento.replace('{p}', String(oferta.porcentaje)) : '';
-  const placaPie = parNavidad
-    ? INICIO_NAVIDAD.combina
-    : [INICIO_NAVIDAD.lineaOferta, ciclo ? INICIO_NAVIDAD.hasta.replace('{dia}', ciclo.dia) : null].filter(Boolean).join(' · ');
+  // Mientras la base no contesto no se sabe si el ciclo trae 2x1 o rebajado:
+  // el renglon queda reservado con un espacio duro (su alto no salta, UX-17)
+  // y ningun texto que despues pueda resultar falso.
+  const RESERVA = '\u00a0';
+  const placaOferta = parNavidad ? INICIO_NAVIDAD.oferta
+    : oferta ? INICIO_NAVIDAD.descuento.replace('{p}', String(oferta.porcentaje)) : RESERVA;
+  const placaPie = parNavidad ? INICIO_NAVIDAD.combina
+    : oferta ? [INICIO_NAVIDAD.lineaOferta, ciclo ? INICIO_NAVIDAD.hasta.replace('{dia}', ciclo.dia) : null].filter(Boolean).join(' · ')
+    : RESERVA;
   // El precio minimo y el numero de aromas llegan con la base. Hasta entonces
   // (y en el HTML pre-generado) su lugar queda reservado y vacio (UX-17).
   const [antesDesde, despuesDesde] = INICIO.datosDesde.split('{desde}');

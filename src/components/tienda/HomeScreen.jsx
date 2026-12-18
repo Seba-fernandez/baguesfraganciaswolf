@@ -40,6 +40,7 @@ export default function HomeScreen() {
         totalAromas={totalAromas}
         desde={desde}
         nombresAromas={nombresAromas}
+        products={products}
         onOpen={abrir}
       />
       <Ciudades products={products} onOpen={abrir} />

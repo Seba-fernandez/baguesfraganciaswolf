@@ -118,6 +118,8 @@
 .cu { font-size: 0.85rem; color: var(--crema-suave); }
 .oferta { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
 .dos { font-family: var(--f-titulo); font-weight: 600; font-size: 2.2rem; line-height: 0.95; letter-spacing: -0.01em; }
+/* El porcentaje (13/26): cifras en Boska, nunca en Melodrama. */
+.descuento { font-family: var(--f-quote); font-style: italic; font-weight: 400; letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 .ocasion { font-family: var(--f-body); font-weight: 600; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.2; }
 .combina { font-family: var(--f-quote); font-style: italic; font-weight: 400; font-size: 0.86rem; line-height: 1.15; color: var(--crema-suave); }
 .leer { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -3,6 +3,8 @@ import { INICIO, INICIO_NAVIDAD } from '../../config/contenido';
 import { HERO_NAVIDAD } from '../../config/ajustes';
 import { pesos } from '../../lib/format';
 import { precioCadaUno } from '../../lib/promos';
+import { ofertaDelCiclo } from '../../lib/oferta';
+import { estadoCiclo } from '../../lib/ciclo';
 import Flecha from './Flecha';
 import s from './Hero.module.css';
 import n from './HeroNavidad.module.css';
@@ -39,7 +41,7 @@ import n from './HeroNavidad.module.css';
  */
 export default function Hero({
   promos = {}, onVerPromo, onOpen,
-  desde, nombresAromas = [],
+  desde, nombresAromas = [], products = [], settings,
 }) {
   const NAV = HERO_NAVIDAD;
   const T = NAV ? INICIO_NAVIDAD : INICIO;
@@ -52,8 +54,19 @@ export default function Hero({
   // Y si el ciclo se queda sin 2x1, la placa se apaga sola y vuelve la linea
   // de siempre: el hero nunca puede prometer una promo que ya no existe.
   const parNavidad = Math.max(0, ...lista.map((p) => Number(p?.precio_par) || 0));
+  // Sin 2x1, la placa anuncia el precio rebajado del ciclo (13/26: 31.499 ->
+  // 22.999 c/u), que tambien sale de los datos: el par tachado/precio que mas
+  // se repite en la linea Bagués (lib/oferta.js). Si no hay ninguno, se apaga.
+  const oferta = parNavidad > 0 ? null : ofertaDelCiclo(products);
+  const ciclo = estadoCiclo({ nombre: settings?.ciclo_nombre, hasta: settings?.ciclo_hasta });
   const datosListos = desde != null;
-  const NAV_PLACA = NAV && (!datosListos || parNavidad > 0);
+  const NAV_PLACA = NAV && (!datosListos || parNavidad > 0 || Boolean(oferta));
+  const placaAntes = parNavidad ? parNavidad : oferta?.antes;
+  const placaAhora = parNavidad ? precioCadaUno(parNavidad) : oferta?.ahora;
+  const placaOferta = parNavidad ? INICIO_NAVIDAD.oferta : oferta ? INICIO_NAVIDAD.descuento.replace('{p}', String(oferta.porcentaje)) : '';
+  const placaPie = parNavidad
+    ? INICIO_NAVIDAD.combina
+    : [INICIO_NAVIDAD.lineaOferta, ciclo ? INICIO_NAVIDAD.hasta.replace('{dia}', ciclo.dia) : null].filter(Boolean).join(' · ');
   // El precio minimo y el numero de aromas llegan con la base. Hasta entonces
   // (y en el HTML pre-generado) su lugar queda reservado y vacio (UX-17).
   const [antesDesde, despuesDesde] = INICIO.datosDesde.split('{desde}');
@@ -106,17 +119,18 @@ export default function Hero({
               <p className={n.precios}>
                 <span className={n.antes}>
                   <span className={n.leer}>{INICIO_NAVIDAD.antes} </span>
-                  <del>{parNavidad ? pesos(parNavidad) : ''}</del>
+                  <del>{placaAntes ? pesos(placaAntes) : ''}</del>
                 </span>
                 <span className={n.ahora}>
-                  <span className={n.ahoraNum} data-hero="precio">{parNavidad ? pesos(precioCadaUno(parNavidad)) : ''}</span>
+                  <span className={n.ahoraNum} data-hero="precio">{placaAhora ? pesos(placaAhora) : ''}</span>
                   <span className={n.cu}> {INICIO_NAVIDAD.porUno}</span>
                 </span>
               </p>
               <p className={n.oferta}>
-                <span className={n.dos}>{INICIO_NAVIDAD.oferta}</span>
+                {/* Con cifras va en Boska (el cero de Melodrama viene cruzado). */}
+                <span className={`${n.dos} ${oferta ? n.descuento : ''}`} data-qa="hero-oferta">{placaOferta}</span>
                 <span className={n.ocasion}>{INICIO_NAVIDAD.ocasion}</span>
-                <span className={n.combina}>{INICIO_NAVIDAD.combina}</span>
+                <span className={n.combina}>{placaPie}</span>
               </p>
             </div>
           ) : (

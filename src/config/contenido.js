@@ -67,6 +67,13 @@ export const INICIO_NAVIDAD = {
   oferta: '2x1',
   ocasion: 'Especial Navidad',
   combina: 'Combinalos como quieras',
+  // Cuando el ciclo no trae 2x1 sino precio rebajado (ciclo 13/26): la placa
+  // muestra el tachado del catalogo y el porcentaje, que sale de los datos
+  // (lib/oferta.js) redondeado para abajo. {p} es el numero, {dia} el ultimo
+  // dia del ciclo ("jueves 8").
+  descuento: '{p}% OFF',
+  lineaOferta: 'En los Bagués de 50 ml',
+  hasta: 'Hasta el {dia}',
 };
 
 /**

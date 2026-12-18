@@ -69,11 +69,11 @@ export const INICIO_NAVIDAD = {
   combina: 'Combinalos como quieras',
   // Cuando el ciclo no trae 2x1 sino precio rebajado (ciclo 13/26): la placa
   // muestra el tachado del catalogo y el porcentaje, que sale de los datos
-  // (lib/oferta.js) redondeado para abajo. {p} es el numero, {dia} el ultimo
-  // dia del ciclo ("jueves 8").
+  // (lib/oferta.js) redondeado para abajo. {p} es el numero. El renglon de
+  // abajo mide como "Combinalos como quieras" para que la placa no crezca a
+  // 390 px (el ultimo dia ya lo dice la tira del ciclo).
   descuento: '{p}% OFF',
   lineaOferta: 'En los Bagués de 50 ml',
-  hasta: 'Hasta el {dia}',
 };
 
 /**

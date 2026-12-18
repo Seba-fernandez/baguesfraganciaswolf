@@ -4,7 +4,6 @@ import { HERO_NAVIDAD } from '../../config/ajustes';
 import { pesos } from '../../lib/format';
 import { precioCadaUno } from '../../lib/promos';
 import { ofertaDelCiclo } from '../../lib/oferta';
-import { estadoCiclo } from '../../lib/ciclo';
 import Flecha from './Flecha';
 import s from './Hero.module.css';
 import n from './HeroNavidad.module.css';
@@ -41,7 +40,7 @@ import n from './HeroNavidad.module.css';
  */
 export default function Hero({
   promos = {}, onVerPromo, onOpen,
-  desde, nombresAromas = [], products = [], settings,
+  desde, nombresAromas = [], products = [],
 }) {
   const NAV = HERO_NAVIDAD;
   const T = NAV ? INICIO_NAVIDAD : INICIO;
@@ -58,7 +57,6 @@ export default function Hero({
   // 22.999 c/u), que tambien sale de los datos: el par tachado/precio que mas
   // se repite en la linea Bagués (lib/oferta.js). Si no hay ninguno, se apaga.
   const oferta = parNavidad > 0 ? null : ofertaDelCiclo(products);
-  const ciclo = estadoCiclo({ nombre: settings?.ciclo_nombre, hasta: settings?.ciclo_hasta });
   const datosListos = desde != null;
   const NAV_PLACA = NAV && (!datosListos || parNavidad > 0 || Boolean(oferta));
   const placaAntes = parNavidad ? parNavidad : oferta?.antes;
@@ -70,7 +68,7 @@ export default function Hero({
   const placaOferta = parNavidad ? INICIO_NAVIDAD.oferta
     : oferta ? INICIO_NAVIDAD.descuento.replace('{p}', String(oferta.porcentaje)) : RESERVA;
   const placaPie = parNavidad ? INICIO_NAVIDAD.combina
-    : oferta ? [INICIO_NAVIDAD.lineaOferta, ciclo ? INICIO_NAVIDAD.hasta.replace('{dia}', ciclo.dia) : null].filter(Boolean).join(' · ')
+    : oferta ? INICIO_NAVIDAD.lineaOferta
     : RESERVA;
   // El precio minimo y el numero de aromas llegan con la base. Hasta entonces
   // (y en el HTML pre-generado) su lugar queda reservado y vacio (UX-17).

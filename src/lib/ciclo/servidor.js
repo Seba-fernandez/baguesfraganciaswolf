@@ -2,6 +2,8 @@
 //
 // Solo lo usa el panel (importa lib/supabase: no puede entrar en la tienda).
 //   leerArchivo     PDF -> paginas -> linea -> perfumes leidos
+//   traerVisor      los perfumes del catalogo online de Bagues (funcion "tiendas")
+//   guardarPromos   pone o saca el 2x1 (con copia previa, por aplicar_ciclo)
 //   buscarCaja      busca la caja en bagues.com.ar (funcion "tiendas")
 //   imagenDeTienda  baja la foto por la misma funcion (el navegador no puede directo)
 //   subirFoto       guarda la foto armada en Storage y la pone en el perfume
@@ -115,6 +117,18 @@ async function pedirFuncion(params) {
     throw new Error(motivo);
   }
   return r;
+}
+
+/** [{ codigo, nombre, precio, pagina }] del catalogo online de Bagues ("C1326"). */
+export async function traerVisor(ciclo) {
+  const r = await pedirFuncion({ accion: 'visor', ciclo });
+  return (await r.json()).productos || [];
+}
+
+/** Deja `promos` como settings.promos_ciclo. La base guarda una copia antes. */
+export async function guardarPromos(promos) {
+  const { error } = await supabase.rpc('aplicar_ciclo', paramsDeAplicar({ promosCiclo: promos }));
+  if (error) throw new Error(`La base no cambió nada: ${error.message}`);
 }
 
 /** [{ titulo, sku, descripcion, imagenes }] de la tienda de la linea. */

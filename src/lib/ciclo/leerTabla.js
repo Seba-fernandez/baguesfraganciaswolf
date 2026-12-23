@@ -8,7 +8,7 @@
 // Formato (CSV con coma, punto y coma o tab; la primera fila son los titulos):
 //   linea,codigo,titulo,ml,precio,precio_anterior,estado,pagina
 //   # ciclo=Ciclo 11/26        (opcional, antes de la fila de titulos)
-//   # hasta=2026-11-13         (opcional)
+//   # hasta=2026-11-13         (opcional; tambien 13/11/2026, como lo reescribe Excel)
 // Nombres que tambien se aceptan: nombre_visor/nombre (titulo), precio_ciclo
 // (precio), precio_lista/lista (precio_anterior). Se ignora todo lo demas.
 //
@@ -34,6 +34,7 @@ const ALIAS = {
   anterior: ['precio_anterior', 'precio_lista', 'lista'],
   estado: ['estado'],
   pagina: ['pagina'],
+  activo: ['activo', 'disponible'],
 };
 
 /** Parte una linea de CSV respetando comillas. */
@@ -64,6 +65,14 @@ export function entero(valor) {
   return digitos ? Number(digitos) : null;
 }
 
+/** "2027-01-08" o "8/1/2027" -> "2027-01-08". Otra cosa -> null. */
+function fechaIso(t) {
+  const s = String(t || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  return m && Number(m[1]) <= 31 && Number(m[2]) <= 12 ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
+}
+
 const lineaDeCodigo = (codigo) => (codigo.startsWith(PREFIJO_UNLOCK) ? 'unlock' : codigo.startsWith(PREFIJO_BAGUES) ? 'bagues' : null);
 
 /**
@@ -76,9 +85,9 @@ export function leerTabla(texto) {
   const meta = {};
   const datos = [];
   for (const l of lineas) {
-    const m = l.match(/^#\s*(\w+)\s*=\s*(.+)$/);
-    if (m) meta[m[1].toLowerCase()] = m[2].trim();
-    else if (!l.startsWith('#')) datos.push(l);
+    const m = l.replace(/^"/, '').match(/^#\s*(\w+)\s*=\s*(.+)$/);
+    if (m) meta[m[1].toLowerCase()] = m[2].replace(/[;,\t"\s]+$/, '');
+    else if (!/^"?#/.test(l) && /[^;,\t\s"]/.test(l)) datos.push(l);
   }
   if (datos.length < 2) throw new Error('La tabla está vacía: tiene que traer los títulos y al menos una fila.');
 
@@ -90,7 +99,7 @@ export function leerTabla(texto) {
     throw new Error('A la tabla le faltan columnas: necesita al menos "codigo" y "precio" (o "precio_ciclo").');
   }
 
-  const salida = { unlock: [], bagues: [] };
+  const salida = { unlock: [], bagues: [], apagados: { unlock: 0, bagues: 0 } };
   const ignoradas = [];
   const vistos = new Set();
   const dato = (f, campo) => (col[campo] >= 0 ? f[col[campo]] ?? '' : '');
@@ -107,6 +116,9 @@ export function leerTabla(texto) {
     const linea = lineaDeCodigo(codigo);
     if (!linea) { ignoradas.push({ donde, motivo: 'el código no es de Unlock (2028) ni de Bagués (1028)' }); return; }
     if (declarada && declarada !== linea) { ignoradas.push({ donde, motivo: `dice "${declarada}" pero el código es de ${linea}` }); return; }
+
+    // "no" en la plantilla: el tamaño sale del ciclo (no se lee, y compararCiclo lo desactiva).
+    if (/^(no|n|0|false|falso)$/i.test(String(dato(f, 'activo')).trim())) { salida.apagados[linea]++; return; }
 
     const precio = entero(dato(f, 'precio'));
     const anterior = entero(dato(f, 'anterior'));
@@ -136,6 +148,6 @@ export function leerTabla(texto) {
     salida[linea].push(item);
   });
 
-  const ciclo = meta.ciclo ? { nombre: meta.ciclo, hasta: /^\d{4}-\d{2}-\d{2}$/.test(meta.hasta || '') ? meta.hasta : null } : null;
+  const ciclo = meta.ciclo ? { nombre: meta.ciclo, hasta: fechaIso(meta.hasta) } : null;
   return { ...salida, ciclo, ignoradas };
 }

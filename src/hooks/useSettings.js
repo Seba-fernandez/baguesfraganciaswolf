@@ -38,5 +38,5 @@ export default function useSettings() {
     return { error };
   }, [load]);
 
-  return { settings, loading, updateSettings };
+  return { settings, loading, updateSettings, reload: load };
 }

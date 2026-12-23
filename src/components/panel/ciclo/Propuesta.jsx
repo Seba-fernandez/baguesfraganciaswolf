@@ -33,14 +33,14 @@ function CodigoNuevo({ nuevo, decision, cambiar, productos, falta }) {
   const set = (patch) => cambiar({ ...d, ...patch });
   const id = `nuevo-${nuevo.codigo}`;
   const titulo = nuevo.linea === 'bagues'
-    ? `Caja ${p.caja || 'sin nombre'}${p.type ? `, tipo ${p.type}` : ''}`
+    ? `Caja ${p.caja || p.titulo || 'sin nombre'}${p.type ? `, tipo ${p.type}` : ''}`
     : `Unlock ${p.ml ? `${p.ml} ml` : ''}${p.titulo ? `, “${p.titulo}”` : ''}`;
   return (
     <li className={c.nuevo} aria-labelledby={id}>
       <div>
         <span id={id} className={c.filaNombre}>{titulo}</span>
         <div className={c.filaDato}>
-          <span className={c.mono}>{nuevo.codigo}</span> · {pesos(p.precio)}{p.precio_anterior ? ` (lista ${pesos(p.precio_anterior)})` : ''} · página {p.pagina}
+          <span className={c.mono}>{nuevo.codigo}</span> · {pesos(p.precio)}{p.precio_anterior ? ` (lista ${pesos(p.precio_anterior)})` : ''} · {p.pagina ? `página ${p.pagina}` : 'sin página'}
         </div>
         {nuevo.linea === 'unlock' && (
           <div className={c.filaDato}>Unlock tapa letras con estrellas: el nombre puede venir cambiado.{p.pagina ? ` Fijate la foto en la página ${p.pagina}.` : ''}</div>
@@ -120,6 +120,12 @@ function SinPrecio({ x, decision, cambiar }) {
               cambiar(n ? { modo: 'precio', precio: Number(n) } : null);
             }} />
         </label>
+        {!x.enBase && (
+          <button type="button" aria-pressed={d.modo === 'omitir'} className={`${c.modo} ${d.modo === 'omitir' ? c.modoOn : ''}`}
+            onClick={() => cambiar(d.modo === 'omitir' ? null : { modo: 'omitir' })}>
+            Dejarlo afuera
+          </button>
+        )}
         {x.enBase && (
           <button type="button" aria-pressed={d.modo === 'mantener'} className={`${c.modo} ${d.modo === 'mantener' ? c.modoOn : ''}`}
             onClick={() => cambiar(d.modo === 'mantener' ? null : { modo: 'mantener' })}>
@@ -211,10 +217,10 @@ export default function Propuesta({ propuesta, productos, decisiones, setDecisio
 
       <PromosDelCatalogo promos={promos} aceptadas={promosAceptadas} setAceptadas={setPromosAceptadas} />
 
-      <Grupo titulo="Precios de lista para confirmar" cuenta={grupos.revisar.length} abierto>
+      <Grupo titulo="Precios para confirmar" cuenta={grupos.revisar.length} abierto>
         {grupos.revisar.map((x) => (
           <Fila key={x.codigo} nombre={x.nombre} dato={<>{x.ml ? `${x.ml} ml · ` : ''}<span className={c.mono}>{x.codigo}</span> · {x.motivo}</>}
-            valor={<span className={c.sospechoso}>lista {precio(x.lista)}</span>} />
+            valor={<span className={c.sospechoso}>{pesos(x.precio)}<br />{x.lista == null ? 'sin tachado' : `lista ${precio(x.lista)}`}</span>} />
         ))}
       </Grupo>
       <Grupo titulo="Precios que cambian" cuenta={grupos.precios.length} abierto={haySospechosos}>

@@ -14,7 +14,11 @@
 //   GET ?accion=buscar&linea=bagues&q=Niza   -> [{ titulo, sku, descripcion, imagenes }]
 //   GET ?accion=imagen&url=https://cdn.shopify.com/...  -> la imagen
 //
+//   GET ?accion=visor&ciclo=C1326 -> { productos: [{ codigo, nombre, precio, pagina }] }
+//
 // Se despliega con el conector de Supabase (deploy_edge_function, verify_jwt).
+
+import { esCicloDelVisor, leerCatalogoVisor } from './visor.js';
 
 const TIENDAS: Record<string, string> = {
   bagues: 'https://bagues.com.ar',
@@ -134,6 +138,13 @@ Deno.serve(async (req) => {
       const datos = new Uint8Array(await r.arrayBuffer());
       if (datos.byteLength > MAX_IMAGEN) return json({ error: 'imagen demasiado grande' }, 413);
       return new Response(datos, { headers: cabeceras(req, { 'Content-Type': tipo, 'Cache-Control': 'private, max-age=3600' }) });
+    }
+    if (accion === 'visor') {
+      const ciclo = url.searchParams.get('ciclo') || '';
+      if (!esCicloDelVisor(ciclo)) return json({ error: 'ciclo invalido' }, 400);
+      const productos = await leerCatalogoVisor(ciclo);
+      if (!productos) return json({ error: `el catálogo ${ciclo} todavía no está publicado` }, 404);
+      return json({ productos });
     }
     return json({ error: 'accion desconocida' }, 400);
   } catch (e) {

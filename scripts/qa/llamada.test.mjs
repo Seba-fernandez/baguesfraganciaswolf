@@ -51,7 +51,7 @@ prueba('el panel ya no tiene el camino de dos pasos (aplicarPromos) ni escribe s
   const pantalla = leer('src/components/panel/ciclo/CicloScreen.jsx');
   assert.ok(!/aplicarPromos/.test(servidor + pantalla), 'quedo aplicarPromos');
   assert.ok(!/from\('settings'\)/.test(servidor), 'servidor.js escribe settings directo');
-  assert.equal((servidor.match(/rpc\('aplicar_ciclo'/g) || []).length, 2, 'aplicar_ciclo se llama desde aplicarCiclo y aplicarPreciosMinis, nada mas');
+  assert.equal((servidor.match(/rpc\('aplicar_ciclo'/g) || []).length, 3, 'aplicar_ciclo se llama desde aplicarCiclo, aplicarPreciosMinis y guardarPromos, nada mas');
   assert.ok(/promosCiclo,\s*\n\s*cambiosGrupo/.test(pantalla), 'la pantalla no pasa las promos a aplicarCiclo');
 });
 

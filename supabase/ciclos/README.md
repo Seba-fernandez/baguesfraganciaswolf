@@ -17,3 +17,14 @@ con `aplicar_ciclo()` (respaldo, todo o nada, nunca borra).
   `precio_anterior` vacío en vez de conservar el tachado viejo (si no, Scandal
   Intense mostraría $ 56.499 tachado sobre $ 57.399).
 - `ciclo-13-26.sql`: lo que la tabla no toca (el 2x1 de Navidad del ciclo 12).
+
+### Corrección del 23/12/2026: las minis estaban a precio de lista
+
+La primera versión de la tabla traía las 29 minis a $ 24.399 sin tachado. Ese es el
+precio de LISTA: unlock.com.ar las vende a $ 19.999 con $ 24.399 tachado, y sus tamaños
+grandes coinciden con el catálogo. Quedaron en 19.999 / 24.399 con `estado` `inferido`:
+el panel pide confirmarlas contra la página 9 del PDF antes de aplicar. La causa (el
+cartel "FRAGANCIAS MINI" partido en dos y con dos precios) está arreglada en `leerUnlock.js`.
+
+Bagués se cruzó con el buscador del visor: 86 de 86 códigos y precios iguales.
+Black XS (20282016): la tabla dice $ 42.999 y la tienda $ 42.299. Mirarlo en la página 12.

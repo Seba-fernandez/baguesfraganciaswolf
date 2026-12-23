@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { GENEROS, MOMENTOS, ML_SUGERIDOS } from '../../data/constants';
 import ImageUpload from '../ui/ImageUpload';
 import Toggle from '../ui/Toggle';
+import { revisarPrecio, conPrecio } from '../../lib/ciclo/precios.js';
 import s from './panel.module.css';
 
 const vacio = {
@@ -38,17 +39,31 @@ export default function ProductoEditor({ producto, onClose, onCreate, onUpdate, 
   async function guardar() {
     setError(null);
     if (!form.nombre.trim()) { setError('Poné un nombre'); return; }
+    // Cada precio que cambio se revisa contra el que estaba (lib/ciclo/precios.js).
+    const presentaciones = [];
+    const saltos = [];
+    for (const p of form.presentaciones) {
+      if (p.ml === '' || p.ml == null) {
+        if (p.codigo) { setError(`Faltan los ml del código ${p.codigo}.`); return; }
+        continue;
+      }
+      const antes = (producto?.presentaciones || []).find((x) => (p.codigo ? x.codigo === p.codigo : x === p));
+      const limpia = { ...p, ml: Number(p.ml), activo: p.activo !== false };
+      if (antes && String(antes.precio) === String(p.precio)) { presentaciones.push({ ...limpia, precio: Number(p.precio) || 0 }); continue; }
+      const r = revisarPrecio(p.precio, antes?.precio);
+      if (r.error) { setError(`${p.ml} ml: ${r.error}`); return; }
+      if (r.salto) saltos.push(`${p.ml} ml ${r.salto}`);
+      presentaciones.push(conPrecio(limpia, r.precio));
+    }
+    if (saltos.length && !confirm(`El precio cambia más de la mitad:\n${saltos.join('\n')}\n¿Está bien?`)) return;
     setGuardando(true);
 
     const payload = {
       ...form,
-      presentaciones: form.presentaciones
-        .filter((p) => p.ml !== '' && p.ml != null)
-        // Spread primero: conserva codigo, linea, nombre_proveedor, grupo_promo y
-        // precio_anterior, que no se editan aca pero SON el pedido. Sin esto,
-        // guardar un precio borraba el codigo de proveedora y el pedido de ese
-        // aroma quedaba imposible de cargar en el sistema de Bagues.
-        .map((p) => ({ ...p, ml: Number(p.ml), precio: Number(p.precio) || 0, activo: p.activo !== false })),
+      // Conservan codigo, linea, nombre_proveedor y grupo_promo, que no se editan
+      // aca pero SON el pedido: sin ellos ese aroma no se puede cargar en el
+      // sistema de Bagues.
+      presentaciones,
     };
 
     const res = esNuevo ? await onCreate(payload) : await onUpdate(producto.id, payload);
@@ -136,6 +151,7 @@ export default function ProductoEditor({ producto, onClose, onCreate, onUpdate, 
                 inputMode="numeric"
                 value={p.precio}
                 onChange={(e) => setPres(i, 'precio', e.target.value.replace(/\D/g, ''))}
+                onFocus={(e) => e.target.select()}
                 placeholder="precio $"
               />
               <Toggle checked={p.activo !== false} onChange={(v) => setPres(i, 'activo', v)} label="Disponible" />
@@ -144,7 +160,8 @@ export default function ProductoEditor({ producto, onClose, onCreate, onUpdate, 
                   {p.codigo}{p.nombre_proveedor ? ` · ${p.nombre_proveedor}` : ''}
                 </span>
               )}
-              <button type="button" className={s.btnGhost} style={{ padding: '8px 10px', borderRadius: 'var(--r-sm)' }} onClick={() => delPres(i)}>✕</button>
+              {/* Un tamaño con codigo de proveedora no se borra: se pausa. */}
+              {!p.codigo && <button type="button" className={s.btnGhost} style={{ padding: '8px 10px', borderRadius: 'var(--r-sm)' }} onClick={() => delPres(i)} aria-label="Quitar tamaño">✕</button>}
             </div>
           ))}
           <datalist id="ml-sugeridos">{ML_SUGERIDOS.map((ml) => <option key={ml} value={ml} />)}</datalist>

@@ -102,6 +102,9 @@ export function compararCiclo(filas, leidos, opciones = {}) {
     const leidosPendientes = new Set(); // codigos que Sebas decidio mantener tal cual
     for (const original of lista) {
       let p = original;
+      // Los ml no se leyeron pero el codigo ya esta cargado: valen los de la base (el tamaño de un codigo no cambia).
+      const conocido = enBase.get(String(p.codigo));
+      if (!p.ml && conocido?.pres.ml) p = { ...p, ml: Number(conocido.pres.ml) };
       let motivo = problemaDeLeido(p, linea);
       if (motivo && esProblemaDePrecio(motivo) && lineaDeCodigo(p.codigo) === linea && /^\d{8}$/.test(String(p.codigo))) {
         // Un precio que no se pudo leer NUNCA se resuelve solo ni conserva el
@@ -116,6 +119,9 @@ export function compararCiclo(filas, leidos, opciones = {}) {
         } else if (d?.modo === 'mantener' && actual) {
           grupos.mantenidos.push({ linea, codigo: String(p.codigo), nombre: actual.producto.nombre, precio: Number(actual.pres.precio), pagina: p.pagina });
           leidosPendientes.add(String(p.codigo));
+          continue;
+        } else if (d?.modo === 'omitir' && !actual) {
+          grupos.descartados.push({ linea, codigo: String(p.codigo), motivo: 'elegiste dejarlo afuera', titulo: p.caja || p.titulo || '', pagina: p.pagina });
           continue;
         } else {
           grupos.sinPrecio.push({
@@ -152,7 +158,7 @@ export function compararCiclo(filas, leidos, opciones = {}) {
         const sugeridos = linea === 'unlock' ? sugerirPerfume(p.titulo, filas) : [];
         const nuevo = { linea, codigo, leido: p, sumarA: destino ? { id: destino.id, nombre: destino.nombre } : null, sugeridos };
         grupos.nuevos.push(nuevo);
-        if (p.revisar) grupos.revisar.push({ linea, codigo, nombre: p.titulo || codigo, ml: p.ml, motivo: p.revisar, lista: p.precio_anterior ?? null });
+        if (p.revisar) grupos.revisar.push({ linea, codigo, nombre: p.titulo || codigo, ml: p.ml, motivo: p.revisar, precio: p.precio, lista: p.precio_anterior ?? null });
         if (linea === 'unlock' || !p.type) {
           alertas.push(`Código nuevo ${codigo} (${p.titulo || p.caja || 'sin nombre legible'}): elegí a qué perfume corresponde antes de aplicar.`);
         }
@@ -166,7 +172,15 @@ export function compararCiclo(filas, leidos, opciones = {}) {
       const base = { productoId: producto.id, nombre: producto.nombre, codigo, linea, ml: pres.ml };
       // Si el catalogo no muestra el precio de lista (`conservarAnterior`), se deja el que ya tenia:
       // mandar null le sacaria el tachado a un codigo que lo tenia.
-      const anterior = p.conservarAnterior ? (pres.precio_anterior ?? null) : (p.precio_anterior ?? null);
+      // Salvo que ese tachado viejo ya no sea mayor que el precio: la base lo rechaza y se caia la carga entera.
+      const guardado = Number(pres.precio_anterior) > p.precio ? pres.precio_anterior : null;
+      const anterior = p.conservarAnterior ? guardado : (p.precio_anterior ?? null);
+      // Un precio solo, igual o mayor que el tachado que tenia: huele a que se leyo el de LISTA como si
+      // fuera el del ciclo (asi quedaron 6 minis a precio de lista en el 12/26). No se aplica sin mirarlo.
+      const pareceLista = !p.revisar && p.precio_anterior == null && Number(pres.precio_anterior) > 0 && p.precio >= Number(pres.precio_anterior) && p.precio !== Number(pres.precio);
+      if (pareceLista) {
+        grupos.revisar.push({ ...base, motivo: `vino un solo precio (${pesos(p.precio)}) y es igual o mayor que el tachado de antes: fijate que no sea el de lista${p.pagina ? `, página ${p.pagina}` : ''}`, precio: p.precio, lista: anterior });
+      }
       if (pres.activo === false) {
         grupos.reactivar.push({ ...base, precio: p.precio, precio_anterior: anterior });
         operaciones.push({ tipo: 'activar', codigo });
@@ -174,7 +188,7 @@ export function compararCiclo(filas, leidos, opciones = {}) {
       const cambiaAnterior = (pres.precio_anterior ?? null) !== anterior;
       const cambiaPrecio = Number(pres.precio) !== p.precio || cambiaAnterior;
       if (p.revisar && (cambiaAnterior || pres.activo === false)) {
-        grupos.revisar.push({ ...base, motivo: p.revisar, lista: anterior });
+        grupos.revisar.push({ ...base, motivo: p.revisar, precio: p.precio, lista: anterior });
       }
       if (cambiaPrecio) {
         const relacion = pres.precio ? p.precio / Number(pres.precio) : 1;
@@ -243,7 +257,7 @@ export function compararCiclo(filas, leidos, opciones = {}) {
   }
 
   if (grupos.revisar.length) {
-    alertas.push(`${grupos.revisar.length} ${grupos.revisar.length === 1 ? 'precio de lista no se pudo leer' : 'precios de lista no se pudieron leer'} de la imagen: confirmalos en "Precios de lista para confirmar".`);
+    alertas.push(`${grupos.revisar.length} ${grupos.revisar.length === 1 ? 'precio no se pudo leer' : 'precios no se pudieron leer'} bien: confirmalos en "Precios para confirmar".`);
   }
 
   const resumen = {

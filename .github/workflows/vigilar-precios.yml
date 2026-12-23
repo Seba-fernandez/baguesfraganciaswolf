@@ -1,0 +1,60 @@
+# Alarma de precios: una vez por dia compara la tienda con las webs de Bagués y
+# Unlock (scripts/vigilancia/precios.mjs). Si algo no coincide o salio un ciclo
+# nuevo, abre un aviso (issue) y GitHub lo manda por mail. Mientras el aviso
+# siga abierto y diga lo mismo, no vuelve a escribir. Cuando todo coincide, lo
+# cierra. No cambia ningun precio.
+#
+# Las claves: igual que mantener-supabase.yml (las variables del repo o, si no
+# estan, las publicas que ya viajan en la tienda).
+name: Vigilar precios
+
+on:
+  schedule:
+    - cron: '41 12 * * *'   # todos los dias, 9:41 de Argentina
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  comparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Comparar
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          TIENDA: https://baguesfraganciaswolf.vercel.app
+        run: |
+          set -eu
+          if [ -z "${VITE_SUPABASE_URL}" ] || [ -z "${VITE_SUPABASE_ANON_KEY}" ]; then
+            js=$(curl -fsS "$TIENDA/" | grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' | head -1)
+            codigo=$(curl -fsS "$TIENDA$js")
+            VITE_SUPABASE_URL=$(printf '%s' "$codigo" | grep -oE 'https://[a-z0-9]+\.supabase\.co' | head -1)
+            VITE_SUPABASE_ANON_KEY=$(printf '%s' "$codigo" | grep -oE 'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|sb_publishable_[A-Za-z0-9_-]+' | head -1)
+          fi
+          export VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY
+          node scripts/vigilancia/precios.mjs informe.md
+      - name: Avisar
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const cuerpo = require('fs').readFileSync('informe.md', 'utf8').trim();
+            const titulo = 'Precios: la tienda no coincide con las proveedoras';
+            const { data } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'vigilancia' });
+            const previo = data.find((i) => i.title === titulo);
+            if (!cuerpo) {
+              if (previo) await github.rest.issues.update({ ...context.repo, issue_number: previo.number, state: 'closed' });
+            } else if (!previo) {
+              await github.rest.issues.create({ ...context.repo, title: titulo, body: cuerpo, labels: ['vigilancia'] });
+            } else if ((previo.body || '').trim() !== cuerpo) {
+              // El comentario es lo que dispara el mail; el texto del aviso queda al dia.
+              await github.rest.issues.update({ ...context.repo, issue_number: previo.number, body: cuerpo });
+              await github.rest.issues.createComment({ ...context.repo, issue_number: previo.number, body: 'Cambiaron las diferencias: el aviso de arriba está actualizado.' });
+            }

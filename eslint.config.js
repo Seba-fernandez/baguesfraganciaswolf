@@ -37,7 +37,7 @@ export default [
   },
   {
     // Scripts de Node: el build, las pruebas y los pipelines.
-    files: ['scripts/**/*.{js,mjs}', '*.config.js', 'vite.config.js'],
+    files: ['scripts/**/*.{js,mjs}', 'supabase/functions/**/*.js', '*.config.js', 'vite.config.js'],
     languageOptions: { ecmaVersion: 2023, sourceType: 'module', globals: { ...globals.node } },
     rules: {
       'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' }],

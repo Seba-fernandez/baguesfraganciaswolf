@@ -34,6 +34,27 @@ function tituloCercano(items, c) {
   return mejor.sort((a, b) => a.x - b.x).map((i) => i.s).join('').replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * Los carteles "FRAGANCIAS MINI" de la pagina: [{ x, y, precio, lista }].
+ * El rotulo puede venir entero o partido en dos renglones ("FRAGANCIAS" y
+ * "MINI"), y traer un precio o dos (lista y ciclo). Con dos, el del ciclo es el
+ * MENOR: quedarse con uno solo hizo cobrar las minis a precio de lista.
+ */
+function cartelesDeMinis(items, precios) {
+  const rotulos = items.filter((i) => /FRAGANCIAS\s+MINI/i.test(i.s));
+  for (const f of items.filter((i) => /^\s*FRAGANCIAS\s*$/i.test(i.s))) {
+    if (items.some((m) => /^\s*MINIS?\s*$/i.test(m.s) && Math.abs(m.x - f.x) <= 80 && Math.abs(m.y - f.y) <= 30)) rotulos.push(f);
+  }
+  return rotulos.map((r) => {
+    const valores = [...new Set(precios
+      .filter((p) => p.y - r.y >= -10 && p.y - r.y <= 40 && Math.abs(p.x - r.x) < 260)
+      .map((p) => p.valor))].sort((a, b) => a - b);
+    if (!valores.length) return null;
+    if (valores.length > 2) return { x: r.x, y: r.y, precio: null, lista: null };
+    return { x: r.x, y: r.y, precio: valores[0], lista: valores[1] ?? null };
+  }).filter(Boolean);
+}
+
 export function leerUnlock(paginas) {
   const productos = [];
   for (const pagina of paginas) {
@@ -49,12 +70,7 @@ export function leerUnlock(paginas) {
       .map((i) => ({ ...i, valor: precioDeTexto(i.s) }))
       .filter((i) => i.valor);
 
-    // El precio unico de los minis: el que esta pegado a cada rotulo "FRAGANCIAS MINI".
-    const preciosMini = items
-      .filter((i) => /FRAGANCIAS MINI/i.test(i.s))
-      .map((r) => precios.filter((p) => p.y - r.y >= -10 && p.y - r.y <= 40 && Math.abs(p.x - r.x) < 260)
-        .sort((a, b) => distancia(a, r) - distancia(b, r))[0])
-      .filter(Boolean);
+    const preciosMini = cartelesDeMinis(items, precios);
 
     for (const c of codigos) {
       const avisos = [];
@@ -77,8 +93,11 @@ export function leerUnlock(paginas) {
         if (!(ml && ml.ml <= MINI_HASTA_ML)) avisos.push('un solo precio (sin precio de lista)');
       } else if (ml && ml.ml <= MINI_HASTA_ML && preciosMini.length) {
         // Los minis no traen precio al lado: van en una grilla con un solo
-        // precio para todos, junto al rotulo "FRAGANCIAS MINI".
-        precio = preciosMini.sort((a, b) => distancia(a, c) - distancia(b, c))[0].valor;
+        // cartel para todos, junto al rotulo "FRAGANCIAS MINI".
+        const cartel = preciosMini.sort((a, b) => distancia(a, c) - distancia(b, c))[0];
+        precio = cartel.precio;
+        anterior = cartel.lista;
+        if (precio == null) avisos.push('el cartel de las minis tiene más de dos precios');
       } else {
         avisos.push('no encontré el precio');
       }
@@ -93,11 +112,12 @@ export function leerUnlock(paginas) {
       });
     }
   }
-  // Un codigo repetido (aparece en dos paginas): queda el primero, con aviso si difieren.
+  // Un codigo repetido (aparece en dos paginas): queda el primero que tenga precio, con aviso si difieren.
   const vistos = new Map();
   for (const p of productos) {
     const previo = vistos.get(p.codigo);
-    if (!previo) { vistos.set(p.codigo, p); continue; }
+    if (!previo || (!previo.precio && p.precio)) { vistos.set(p.codigo, p); continue; }
+    if (!p.precio) continue;
     if (previo.precio !== p.precio || previo.ml !== p.ml) previo.avisos.push(`aparece también en la página ${p.pagina} con otros datos`);
   }
   return [...vistos.values()];

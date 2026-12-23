@@ -88,6 +88,7 @@ scripts/
   fotos/          componer.mjs + fuentes.json: el pipeline de fotos
   rediseno/       hero horneado (hornear_hero.py, hornear_hero_navidad.py)
   prerender.mjs   pega la portada en dist/index.html
+  vigilancia/     la alarma de precios contra las webs de las proveedoras
 supabase/migrations/  esquema, RLS, aplicar_ciclo
 ```
 
@@ -139,11 +140,20 @@ los precios del lado del servidor.
 
 ## 7. Cargar un ciclo nuevo
 
-Se hace desde el panel: Catálogo > "Cargar ciclo nuevo". Lee los dos catálogos,
-compara por código, muestra la propuesta y aplica con `aplicar_ciclo()`
-(respaldo, todo o nada, nunca borra). Desde el 25/11/2026 también detecta las
-promos 2x1 del catálogo y las propone, y **un precio que no se puede leer frena
-la carga** en vez de conservar el viejo en silencio.
+Se hace desde el panel: Catálogo > "Cargar ciclo nuevo". Tres entradas, la misma
+revisión, y aplica con `aplicar_ciclo()` (respaldo, todo o nada, nunca borra):
+
+- **Bagués, del catálogo online** ("Traer Bagués", `C1326`). Las páginas del visor
+  son imágenes, pero su buscador contesta código y precio como datos: no se
+  escanea. No da el tachado: se escribe una vez por grupo de precio.
+- **Unlock, del PDF.** Un precio que no se puede leer frena la carga, y un precio
+  solo que iguala o pasa el tachado anterior pide confirmarlo.
+- **La planilla** ("Bajar la planilla del catálogo"): se edita en Excel y se sube.
+  Bajarla y subirla sin tocarla no cambia nada.
+
+El 2x1 se pone y se saca en la misma pantalla. `.github/workflows/vigilar-precios.yml`
+compara todos los días la tienda con las webs de las proveedoras y avisa con un issue.
+La función `tiendas` se despliega aparte del sitio (conector de Supabase, con `visor.js`).
 
 ## 8. Fotos
 
@@ -239,6 +249,10 @@ Cada una costó un error real. Antes de "arreglar" algo parecido, leer esto.
   `core.autocrlf=false` y los cambios pasados por `tr -d '\r'`). Y antes de
   commitear, cada archivo tocado en LF: si entra con CRLF, el diff lo muestra
   reescrito entero.
+- **Las minis de Unlock tienen un cartel con DOS precios** (lista y ciclo) y el
+  rótulo puede venir partido en dos. Leer uno solo las dejó a precio de lista.
+- **Todo precio escrito a mano pasa por `lib/ciclo/precios.js`.** Sin tope, dos
+  precios pegados publicaron un perfume a $ 1.919.921.299.
 - **La base guarda como 1 cualquier línea de pedido con más de 20 unidades**
   (`crear_pedido_web`, sin avisar): por eso `CANTIDAD_MAXIMA` es 20 y el aviso
   de compra por mayor sale desde `MAYORISTA_DESDE` (`lib/mayorista.js`).

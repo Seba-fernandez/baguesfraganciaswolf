@@ -77,7 +77,7 @@ export function nuevosParaAplicar(nuevos, decisiones) {
       ml: p.ml || (n.linea === 'bagues' ? 50 : null),
       precio: p.precio,
       precio_anterior: p.precio_anterior ?? null,
-      nombre_proveedor: n.linea === 'bagues' ? p.caja || '' : (d.modo === 'nuevo' ? d.nombre : ''),
+      nombre_proveedor: n.linea === 'bagues' ? p.caja || p.titulo || '' : (d.modo === 'nuevo' ? d.nombre : ''),
       type: n.linea === 'bagues' ? p.type || '' : '',
     };
     if (!base.ml) { faltan.push({ codigo: n.codigo, motivo: 'no se leyeron los ml' }); continue; }

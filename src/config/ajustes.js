@@ -89,4 +89,4 @@ export const CARPETA_FOTOS = {
  * quedan en el repo (no se piden si esta apagado) por si se usan el ano que viene.
  * El paso a paso esta en scripts/rediseno/README.md.
  */
-export const HERO_NAVIDAD = true;
+export const HERO_NAVIDAD = false;

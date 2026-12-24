@@ -18,6 +18,7 @@ import { leerTabla, TAMANO_MAXIMO_TABLA } from './leerTabla.js';
 import { lineaDePaginas } from './panel.js';
 import { cicloDelPdf } from './comparar.js';
 import { promosDelPdf } from './leerPromos.js';
+import { codigoDeCiclo } from './leerVisor.js';
 import { paramsDeAplicar } from './llamada.js';
 
 export const TAMANO_MAXIMO_PDF = 60 * 1024 * 1024;
@@ -123,6 +124,30 @@ async function pedirFuncion(params) {
 export async function traerVisor(ciclo) {
   const r = await pedirFuncion({ accion: 'visor', ciclo });
   return (await r.json()).productos || [];
+}
+
+/** El catalogo publicado mas nuevo de la lista, con las fichas de bagues.com.ar. */
+export async function traerPreparado(ciclos) {
+  const r = await pedirFuncion({ accion: 'preparar', ciclos: ciclos.join(',') });
+  return r.json();
+}
+
+/** El PDF de esa linea que esta en la carpeta de Drive, ya leido. null si no esta. */
+export async function traerPdfDeDrive(ciclo, linea) {
+  const r = await pedirFuncion({ accion: 'pdf', ciclo, linea });
+  if (r.status === 204) return null;
+  const leido = await leerArchivo(new File([await r.blob()], `${linea} ${ciclo}.pdf`, { type: 'application/pdf' }));
+  // El nombre del archivo no alcanza: tiene que ser de esa linea y, si lo dice adentro, de ese ciclo.
+  const suyo = codigoDeCiclo(leido.ciclo?.nombre);
+  if (leido.linea !== linea || (suyo && suyo !== ciclo)) throw new Error('el archivo es de otro ciclo o de la otra línea');
+  return leido;
+}
+
+const TABLAS = import.meta.glob('../../data/ciclos/*.csv', { query: '?raw', import: 'default' });
+/** La tabla del ciclo guardada en el repo, si hay. */
+export async function traerTabla(ciclo) {
+  const abrir = TABLAS[`../../data/ciclos/${ciclo}.csv`];
+  return abrir ? leerTabla(await abrir()) : null;
 }
 
 /** Deja `promos` como settings.promos_ciclo. La base guarda una copia antes. */

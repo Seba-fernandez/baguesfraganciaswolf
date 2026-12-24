@@ -140,16 +140,19 @@ los precios del lado del servidor.
 
 ## 7. Cargar un ciclo nuevo
 
-Se hace desde el panel: Catálogo > "Cargar ciclo nuevo". Tres entradas, la misma
-revisión, y aplica con `aplicar_ciclo()` (respaldo, todo o nada, nunca borra):
+Se hace desde el panel: Catálogo > "Cargar ciclo nuevo" > **"Actualizar desde el
+catálogo online"**, o "Subir PDF y actualizar". Un toque y **no pregunta nada** (pedido
+de Sebas, 24/12/2026): no agregar confirmaciones a este camino.
 
-- **Bagués, del catálogo online** ("Traer Bagués", `C1326`). Las páginas del visor
-  son imágenes, pero su buscador contesta código y precio como datos: no se
-  escanea. No da el tachado: se escribe una vez por grupo de precio.
-- **Unlock, del PDF.** Un precio que no se puede leer frena la carga, y un precio
-  solo que iguala o pasa el tachado anterior pide confirmarlo.
-- **La planilla** ("Bajar la planilla del catálogo"): se edita en Excel y se sube.
-  Bajarla y subirla sin tocarla no cambia nada.
+- `automatico.js` busca (visor de Bagués, las dos webs, PDF de la carpeta de Drive,
+  tabla en `src/data/ciclos`). `control.js` decide: lo sano **se aplica**, un precio
+  dudoso **se aparta** (queda como estaba y se informa) y un catálogo que no cierra
+  **frena todo**. Aplica `aplicar_ciclo()` (respaldo, todo o nada) y se puede deshacer.
+- El visor (`C1326`) muestra imágenes, pero su buscador contesta código y precio.
+  No dice si hay un 2x1: eso sale solo del PDF de Bagués.
+- Abajo queda la revisión a mano y la planilla para editar en Excel.
+- `scripts/qa/control.test.mjs` rompe 3.000 catálogos al azar: si se toca el control,
+  tiene que seguir pasando.
 
 El 2x1 se pone y se saca en la misma pantalla. `.github/workflows/vigilar-precios.yml`
 compara todos los días la tienda con las webs de las proveedoras y avisa con un issue.

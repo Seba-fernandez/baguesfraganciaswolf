@@ -14,6 +14,7 @@
 //
 // `estado` dice cuanto se confia en el precio de lista:
 //   leido     salio de la imagen                           -> se usa
+//   confirmado  lo miro Sebas, o lo dice tambien la web      -> se usa, sin mas control
 //   inferido  no se vio en la imagen; se dedujo del grupo  -> se usa, pero se pide confirmar
 //   sin_dato  el catalogo no lo muestra                    -> no toca el que ya tenia
 // Sin columna `estado`: con precio de lista es "leido", sin el es "sin_dato".
@@ -23,7 +24,7 @@ import { PREFIJO_UNLOCK } from './leerUnlock.js';
 import { PREFIJO_BAGUES } from './leerBagues.js';
 
 export const TAMANO_MAXIMO_TABLA = 1024 * 1024;
-const ESTADOS = ['leido', 'inferido', 'sin_dato'];
+const ESTADOS = ['leido', 'confirmado', 'inferido', 'sin_dato'];
 
 const ALIAS = {
   linea: ['linea'],
@@ -136,6 +137,7 @@ export function leerTabla(texto) {
       avisos: [],
       origen: 'tabla',
     };
+    if (estado === 'confirmado') item.confirmado = true;
     if (estado === 'inferido') {
       item.revisar = 'el precio de lista no se vio en la imagen: se dedujo del grupo. Confirmalo antes de aplicar.';
       item.avisos.push('lista inferida');

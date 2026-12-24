@@ -4,11 +4,7 @@
 //   Unlock  su tienda no publica el codigo y tapa letras con "*" ("CHL*E"): se
 //           empareja por nombre tapado y ml. Lo que no empareja con UNO solo, no se informa.
 import { leerVisor } from '../../src/lib/ciclo/leerVisor.js';
-
-const plano = (t) => String(t || '').toUpperCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[^A-Z0-9*]+/g, ' ').trim();
-const nombreTapado = (t) => plano(t).replace(/\b(MINI|UNLOCK|\d+ ?ML)\b/g, '').replace(/\s+/g, ' ').trim();
-// "*" es cualquier letra; el resto ya son solo A-Z, 0-9 y espacios (nada que escapar).
-const patron = (t) => new RegExp(`^${nombreTapado(t).replace(/\*/g, '.')}$`);
+import { cruzador, ofertasDeShopify } from '../../src/lib/ciclo/cruce.js';
 
 // Precios que Sebas miro en el catalogo y que la web de Unlock muestra distinto: manda
 // el catalogo. Valen solo para ese ciclo y mientras la tienda tenga ese mismo precio.
@@ -36,15 +32,10 @@ export function diferencias(filas, visor, tiendaUnlock, confirmados = {}) {
     if (p?.precio) anotar(x, p.precio);
   }
 
-  const ofertas = tiendaUnlock.flatMap((prod) => (prod.variants || []).map((v) => ({
-    re: patron(prod.title),
-    ml: Number(`${v.title} ${prod.title}`.match(/(\d+)\s?ML/i)?.[1]) || null,
-    precio: Math.round(Number(v.price)),
-  }))).filter((o) => o.ml && o.precio);
+  const cruzar = cruzador(ofertasDeShopify(tiendaUnlock));
   for (const x of activos.filter((a) => a.codigo.startsWith('2028'))) {
-    const nombres = [plano(x.f.inspirado_en), plano(x.f.nombre)];
-    const iguales = ofertas.filter((o) => o.ml === Number(x.p.ml) && nombres.some((n) => o.re.test(n)));
-    if (iguales.length === 1) anotar(x, iguales[0].precio);
+    const s = cruzar(x.f, x.p.ml);
+    if (s) anotar(x, s.precio);
   }
 
   const nuevos = bagues.filter((p) => !todos.has(p.codigo)).map((p) => ({ codigo: p.codigo, nombre: p.titulo, precio: p.precio }));

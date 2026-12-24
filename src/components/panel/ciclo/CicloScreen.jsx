@@ -13,6 +13,7 @@ import { pesos } from '../../../lib/format';
 import Propuesta from './Propuesta';
 import FotosFaltantes from './FotosFaltantes';
 import PromosActuales from './PromosActuales';
+import ActualizarSolo from './ActualizarSolo';
 import s from '../panel.module.css';
 import c from './Ciclo.module.css';
 
@@ -182,6 +183,10 @@ export default function CicloScreen() {
         <span className={s.subtitle}>{settings.ciclo_nombre || 'Sin ciclo'}{settings.ciclo_hasta ? ` · hasta el ${fecha(settings.ciclo_hasta)}` : ''}</span>
       </div>
 
+      <ActualizarSolo products={products} settings={settings} alTerminar={() => Promise.all([reload(), recargarAjustes()])} />
+
+      <details className={c.grupo}>
+      <summary>Revisar a mano, renglón por renglón</summary>
       <section className={c.paso} aria-labelledby="paso-pdf">
         <h3 id="paso-pdf" className={c.pasoTitulo}>1. Traé el ciclo</h3>
         <p className={c.ayuda}>
@@ -243,6 +248,7 @@ export default function CicloScreen() {
         ))}
         {error && <p className={c.bloqueo} role="alert">{error}</p>}
       </section>
+      </details>
 
       {etapa === 'hecho' && resultado && (
         <section className={c.paso} aria-live="polite">

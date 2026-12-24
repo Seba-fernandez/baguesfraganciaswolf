@@ -186,8 +186,12 @@ export function promosDelPdf(paginas) {
   const { reglas, otras, avisos } = leerPromos(paginas);
   return {
     reglas: reglas.map((r) => ({ ...r, ...codigosDeRegla(paginas, r) })),
-    otras,
-    avisos,
+    // El catalogo trae promos de cremas y maquillaje: solo interesan las de perfumes.
+    otras: otras.filter((o) => codigosDeRegla(paginas, o).codigos.length),
+    avisos: avisos.filter((a) => {
+      const n = Number(a.match(/^Pliego PDF (\d+)/)?.[1]);
+      return !n || paginas.some((p) => p.n === n && p.items.some((i) => String(i.s).includes(PREFIJO_BAGUES)));
+    }),
   };
 }
 

@@ -9,6 +9,9 @@ import { leerTabla } from '../../src/lib/ciclo/leerTabla.js';
 import { leerUnlock } from '../../src/lib/ciclo/leerUnlock.js';
 import { compararCiclo } from '../../src/lib/ciclo/comparar.js';
 import { leerCatalogoVisor, esCicloDelVisor } from '../../supabase/functions/tiendas/visor.js';
+import { prepararCiclo, typeDeFicha, cierreSiguiente, leerBaguesOnline } from '../../src/lib/ciclo/preparar.js';
+import { nuevosParaAplicar } from '../../src/lib/ciclo/panel.js';
+import { idDelPdf, pedirPdf } from '../../supabase/functions/tiendas/drive.js';
 import { diferencias } from '../vigilancia/diferencias.mjs';
 
 let n = 0;
@@ -148,6 +151,52 @@ await ok('alarma: compara Bagués por codigo y Unlock por nombre tapado y ml', (
   // Confirmado en el catalogo: no avisa. Si la tienda tiene otro precio, si.
   assert.deepEqual(diferencias(BASE, null, tienda, { 20280001: 40000 }).precios, []);
   assert.equal(diferencias(BASE, null, tienda, { 20280001: 41000 }).precios.length, 1);
+});
+
+const WEB = [
+  { titulo: 'Caja Tres Eau de Parfum', precio: 15000, lista: 21000, descripcion: 'Type: Gama – Marca. Fresco.' },
+  { titulo: 'Caja Uno Eau de Parfum', precio: 20000, lista: 29000, descripcion: 'Type Alfa by Bagués Rico.' },
+];
+await ok('automatico: fecha, tachados y ficha de lo nuevo salen solos', () => {
+  const ajustes = { ciclo_nombre: 'Ciclo 9/26', ciclo_hasta: '2026-12-11' };
+  const p = prepararCiclo({ ciclo: 'C1026', productos: VISOR, web: WEB, filas: BASE, ajustes });
+  assert.deepEqual(p.ciclo, { nombre: 'Ciclo 10/26', hasta: '2027-01-08' });
+  assert.deepEqual(p.listas, { 20000: '29000', 15000: '21000' });
+  assert.equal(p.unlock, null);
+  const c = compararCiclo(BASE, { unlock: null, bagues: leerBaguesOnline(VISOR, p.listas, BASE, WEB) });
+  const { lista, faltan } = nuevosParaAplicar(c.grupos.nuevos, {});
+  assert.deepEqual(faltan, []);
+  assert.deepEqual([lista[0].codigo, lista[0].nombre_proveedor, lista[0].aroma.nombre, lista[0].aroma.genero], ['10280003', 'Caja Tres', 'Gama de Marca', 'masculino']);
+  assert.deepEqual([c.grupos.cajas, c.grupos.types], [[], []]);
+});
+await ok('automatico: la tabla del ciclo manda sobre la web, y el ciclo ya cargado no se toca', () => {
+  const tabla = leerTabla('# ciclo=Ciclo 10/26\n# hasta=2026-10-16\ncodigo,precio,precio_anterior\n10280001,20000,31000\n20280001,40000,50000');
+  const p = prepararCiclo({ ciclo: 'C1026', productos: VISOR, web: WEB, tabla, filas: BASE, ajustes: { ciclo_nombre: 'Ciclo 9/26', ciclo_hasta: '2026-09-18' } });
+  assert.equal(p.listas[20000], '31000');
+  assert.deepEqual([p.ciclo.hasta, p.deDonde], ['2026-10-16', 'tabla']);
+  const cargado = [{ ...BASE[0], presentaciones: [{ ml: 50, linea: 'bagues', codigo: '10280001', precio: 20000, precio_anterior: null, activo: true }] }];
+  const q = prepararCiclo({ ciclo: 'C1026', productos: VISOR, web: WEB, filas: cargado, ajustes: { ciclo_nombre: 'Ciclo 10/26', ciclo_hasta: '2026-10-16' } });
+  assert.equal(q.listas[20000], undefined);
+  assert.equal(q.ciclo.hasta, '2026-10-16');
+});
+await ok('automatico: un nombre que contiene a otro no se suma solo', () => {
+  const filas = [{ id: 'z', nombre: '212', inspirado_en: '212', activo: true, presentaciones: [] }];
+  const c = compararCiclo(filas, { unlock: null, bagues: [{ codigo: '10280003', ml: 50, precio: 15000, type: '212 Nuevo', caja: 'X', origen: 'visor' }] });
+  assert.equal(c.grupos.nuevos[0].sumarA, null);
+});
+await ok('typeDeFicha y cierreSiguiente', () => {
+  assert.equal(typeDeFicha('Type Cool – Casa.   Fresco'), 'Cool de Casa');
+  assert.equal(typeDeFicha('Una fragancia rica'), null);
+  assert.equal(cierreSiguiente('2026-11-13'), '2026-12-11');
+  assert.equal(cierreSiguiente(null), null);
+});
+await ok('Drive: solo el PDF de Unlock de ese ciclo, y tiene que ser un PDF', async () => {
+  const fila = (id, n) => `<a href="https://drive.google.com/file/d/${id}/view?usp=x" target="_blank"><div class="flip-entry-title">${n}</div></a>`;
+  const html = fila('A'.repeat(25), 'Catálogo_Bagues_C1326.pdf') + fila('B'.repeat(25), 'Catálogo_Unlock_C1326.pdf');
+  assert.equal(idDelPdf(html, 'C1326', 'unlock'), 'B'.repeat(25));
+  assert.equal(idDelPdf(html, 'C0127', 'unlock'), null);
+  const pedir = async (u) => new Response(u.includes('folderview') ? html : '<html>aviso', { headers: { 'content-type': 'text/html' } });
+  await assert.rejects(() => pedirPdf('C1326', 'unlock', pedir), /no entregó un PDF/);
 });
 
 console.log(`\n${n} pruebas del proceso de carga, todas pasan.`);

@@ -151,6 +151,8 @@ export function compararCiclo(filas, leidos, opciones = {}) {
           const candidatos = filas
             .map((f) => ({ f, puntos: Math.max(parecido(p.type, f.inspirado_en), parecido(p.type, f.nombre)) }))
             .filter((x) => x.puntos >= 0.99)
+            // Del catalogo online se aprueba de un toque: "212" no alcanza para sumarle un "212 algo" nuevo.
+            .filter((x) => p.origen !== 'visor' || [x.f.inspirado_en, x.f.nombre].some((t) => comparable(t) === comparable(p.type)))
             .sort((a, b) => b.puntos - a.puntos);
           destino = candidatos[0]?.f || null;
         }
@@ -177,7 +179,7 @@ export function compararCiclo(filas, leidos, opciones = {}) {
       const anterior = p.conservarAnterior ? guardado : (p.precio_anterior ?? null);
       // Un precio solo, igual o mayor que el tachado que tenia: huele a que se leyo el de LISTA como si
       // fuera el del ciclo (asi quedaron 6 minis a precio de lista en el 12/26). No se aplica sin mirarlo.
-      const pareceLista = !p.revisar && p.precio_anterior == null && Number(pres.precio_anterior) > 0 && p.precio >= Number(pres.precio_anterior) && p.precio !== Number(pres.precio);
+      const pareceLista = !p.revisar && !p.confirmado && !p.promo && p.precio_anterior == null && Number(pres.precio_anterior) > 0 && p.precio >= Number(pres.precio_anterior) && p.precio !== Number(pres.precio);
       if (pareceLista) {
         grupos.revisar.push({ ...base, motivo: `vino un solo precio (${pesos(p.precio)}) y es igual o mayor que el tachado de antes: fijate que no sea el de lista${p.pagina ? `, página ${p.pagina}` : ''}`, precio: p.precio, lista: anterior });
       }
@@ -192,7 +194,7 @@ export function compararCiclo(filas, leidos, opciones = {}) {
       }
       if (cambiaPrecio) {
         const relacion = pres.precio ? p.precio / Number(pres.precio) : 1;
-        const sospechoso = relacion < SALTO_SOSPECHOSO.baja || relacion > SALTO_SOSPECHOSO.sube;
+        const sospechoso = !p.confirmado && (relacion < SALTO_SOSPECHOSO.baja || relacion > SALTO_SOSPECHOSO.sube);
         grupos.precios.push({
           ...base,
           antes: { precio: Number(pres.precio), precio_anterior: pres.precio_anterior ?? null },

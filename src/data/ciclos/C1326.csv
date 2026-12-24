@@ -2,7 +2,7 @@
 # hasta=2027-01-08
 linea,codigo,titulo,ml,precio,precio_anterior,estado,pagina
 unlock,20282030,"V",100,36299,55799,leido,1
-unlock,20281031,"2A2 VAP PARTY",80,29199,44899,leido,2
+unlock,20281031,"2A2 VAP PARTY",80,29199,44899,confirmado,2
 unlock,20281092,"",100,37999,58499,leido,2
 unlock,20281043,"2A2 HAROAS FEM",80,35599,54699,leido,2
 unlock,20281051,"ARMANI SA",100,37299,57399,leido,3
@@ -25,7 +25,7 @@ unlock,20281026,"OLAMPAA",80,27299,41999,leido,7
 unlock,20281032,"PURAAS FEM",90,32099,49399,leido,7
 unlock,20281045,"RABANNE FAME",80,32499,49999,leido,7
 unlock,20281028,"SCANDAL",100,29699,45699,leido,8
-unlock,20281070,"SCANDAL",80,57399,,leido,8
+unlock,20281070,"SCANDAL",80,57399,,confirmado,8
 unlock,20282082,"",95,32099,49399,leido,8
 unlock,20281038,"",25,19999,24399,inferido,9
 unlock,20282037,"ADY",30,19999,24399,inferido,9
@@ -60,7 +60,7 @@ unlock,20282015,"2A2 HAROAS HOM",80,33699,51799,leido,11
 unlock,20282027,"AA DI GAO",100,51799,,leido,11
 unlock,20282065,"",100,36199,55722,leido,11
 unlock,20282031,"KANZO HAMME",100,32699,50299,leido,12
-unlock,20282016,"ACKASKANZO H",75,42999,,leido,12
+unlock,20282016,"ACKASKANZO H",75,42999,,confirmado,12
 unlock,20282052,"",125,36299,55799,leido,12
 unlock,20282028,"",100,33699,51799,leido,13
 unlock,20282077,"",125,37599,57882,leido,13

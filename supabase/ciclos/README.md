@@ -7,7 +7,7 @@ con `aplicar_ciclo()` (respaldo, todo o nada, nunca borra).
 
 ## Ciclo 13/26 (14 dic 2026 a 8 ene 2027)
 
-- `scripts/qa/fixtures/ciclo-13-26.csv`: 155 códigos. Unlock, del PDF del catálogo (69). Bagués, del
+- `src/data/ciclos/C1326.csv`: 155 códigos. Unlock, del PDF del catálogo (69). Bagués, del
   visor `catalogo.bagues.net/C1326` (86 de 50 ml): diseñador $ 31.499 -> $ 22.999,
   árabes $ 34.199 -> $ 24.999, lanzamientos Davos y Cambridge $ 15.999.
 - Seis precios de Unlock no los leyó `leerUnlock` y se tomaron mirando la página:

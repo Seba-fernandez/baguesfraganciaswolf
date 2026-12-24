@@ -15,10 +15,15 @@
 //   GET ?accion=imagen&url=https://cdn.shopify.com/...  -> la imagen
 //
 //   GET ?accion=visor&ciclo=C1326 -> { productos: [{ codigo, nombre, precio, pagina }] }
+//   GET ?accion=preparar&ciclos=C1326,C0127,C1226 -> el primero que este publicado:
+//       { ciclo, productos, web: [{ titulo, precio, lista, descripcion }],
+//         unlock: products.json recortado }
+//   GET ?accion=pdf&ciclo=C1326&linea=unlock -> el PDF, o 204 si no esta en la carpeta de Drive
 //
 // Se despliega con el conector de Supabase (deploy_edge_function, verify_jwt).
 
 import { esCicloDelVisor, leerCatalogoVisor } from './visor.js';
+import { pedirPdf } from './drive.js';
 
 const TIENDAS: Record<string, string> = {
   bagues: 'https://bagues.com.ar',
@@ -145,6 +150,38 @@ Deno.serve(async (req) => {
       const productos = await leerCatalogoVisor(ciclo);
       if (!productos) return json({ error: `el catálogo ${ciclo} todavía no está publicado` }, 404);
       return json({ productos });
+    }
+    if (accion === 'preparar') {
+      const ciclos = (url.searchParams.get('ciclos') || '').split(',').slice(0, 3);
+      if (!ciclos.every(esCicloDelVisor)) return json({ error: 'ciclo invalido' }, 400);
+      for (const ciclo of ciclos) {
+        const productos = await leerCatalogoVisor(ciclo);
+        if (!productos?.length) continue;
+        // Sin la web se carga igual: solo faltan nombres nuevos y tachados.
+        const [web, unlock] = await Promise.all(['bagues', 'unlock'].map((l) => productosDe(l).catch(() => [])));
+        return json({
+          ciclo,
+          productos,
+          unlock: unlock.flatMap((p) => (p.variants || []).map((v: any) => ({
+            title: p.title, variants: [{ title: v.title, price: v.price, compare_at_price: v.compare_at_price }],
+          }))),
+          web: web.filter((p) => /eau de parfum/i.test(p.title)).map((p) => ({
+            titulo: p.title,
+            precio: Math.round(Number(p.variants?.[0]?.price)) || null,
+            lista: Math.round(Number(p.variants?.[0]?.compare_at_price)) || null,
+            descripcion: textoPlano(p.body_html).slice(0, 200),
+          })),
+        });
+      }
+      return json({ error: 'no encontré ningún catálogo publicado' }, 404);
+    }
+    if (accion === 'pdf') {
+      const ciclo = url.searchParams.get('ciclo') || '';
+      const linea = url.searchParams.get('linea') || '';
+      if (!esCicloDelVisor(ciclo) || !TIENDAS[linea]) return json({ error: 'pedido invalido' }, 400);
+      const r = await pedirPdf(ciclo, linea);
+      if (!r) return new Response(null, { status: 204, headers: cabeceras(req) });
+      return new Response(r.body, { headers: cabeceras(req, { 'Content-Type': 'application/pdf' }) });
     }
     return json({ error: 'accion desconocida' }, 400);
   } catch (e) {

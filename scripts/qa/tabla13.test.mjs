@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { leerTabla } from '../../src/lib/ciclo/leerTabla.js';
 import { problemaDeLeido } from '../../src/lib/ciclo/comparar.js';
 
-const t = leerTabla(fs.readFileSync(new URL('./fixtures/ciclo-13-26.csv', import.meta.url), 'utf8'));
+const t = leerTabla(fs.readFileSync(new URL('../../src/data/ciclos/C1326.csv', import.meta.url), 'utf8'));
 assert.deepEqual(t.ciclo, { nombre: 'Ciclo 13/26', hasta: '2027-01-08' });
 assert.equal(t.ignoradas.length, 0);
 assert.equal(t.unlock.length, 69);

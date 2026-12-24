@@ -64,6 +64,12 @@ ok('un salto raro se aparta; muchos frenan todo', () => {
   const muchos = bagues().map((p, i) => (i < 6 ? { ...p, precio: 12000 } : p));
   assert.ok(correr({ leidos: { unlock: null, bagues: muchos } }).frenos.length);
 });
+ok('uno pausado hace mucho vuelve con el precio de su bloque; con uno raro, no', () => {
+  const filas = structuredClone(BASE);
+  Object.assign(filas[2].presentaciones[2], { precio: 11000, activo: false });
+  assert.equal(correr({ filas, leidos: { unlock: null, bagues: bagues() } }).resumen.vuelven, 1);
+  assert.equal(correr({ filas, leidos: { unlock: null, bagues: con(bagues(), '10280002', { precio: 41000 }) } }).apartados.length, 1);
+});
 ok('frena: otro archivo, catalogo incompleto, ciclo viejo o formato cambiado', () => {
   assert.ok(correr({ leidos: { unlock: null, bagues: [] } }).frenos.length);
   assert.ok(correr({ leidos: { unlock: null, bagues: bagues().slice(0, 10) } }).frenos.length);

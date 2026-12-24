@@ -73,7 +73,10 @@ export function controlarCiclo({ filas, leidos, ofertas = [], promos = null, cic
 
   // 2. Precios leidos pero dudosos: entran solo si la segunda fuente dice lo mismo.
   const saltos = p.grupos.precios.filter((x) => x.sospechoso && posible(x.antes.precio));
-  const noCoinciden = saltos.filter((x) => segunda(x.codigo)?.precio !== x.despues.precio);
+  // Uno que vuelve de estar pausado se compara contra un precio viejo: vale si es el de su bloque del catalogo.
+  const vuelveConSuBloque = (x) => enBase.get(String(x.codigo)).p.activo === false
+    && leidos[x.linea].filter((l) => l.precio === x.despues.precio).length > MINIMO_DUDOSOS;
+  const noCoinciden = saltos.filter((x) => segunda(x.codigo)?.precio !== x.despues.precio && !vuelveConSuBloque(x));
   frenarSiSonMuchos(noCoinciden, 'cambian más de la mitad');
   const fuera = new Set();
   const apartar = (x, precio, motivo) => {

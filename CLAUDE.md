@@ -36,6 +36,14 @@ menos de media hora.
 - Si la salida suena genérica, la va a rechazar: aplicá el sistema de diseño de
   este repo, no un estilo por defecto.
 - Cuando algo no se pudo hacer, decilo claro y explicá qué falta.
+- **Antes de llegar al límite de contexto, seguí en una sesión nueva e independiente**, sin
+  cortarle el trabajo ni preguntarle (pedido del 24/12/2026). No uses `create_session`: queda
+  como hija de la actual. Subí lo pendiente a la rama y creá una tarea programada sin horario
+  con `create_new_session_on_fire: true`, el traspaso completo como prompt (qué se hizo, qué
+  falta, qué decidió Sebas, límites) y disparala una vez. Esa sesión nace **sin el repo**: el
+  prompt tiene que empezar por sumarlo con `add_repo` (acceso `push`), clonarlo y leer este
+  archivo. Pasale las tareas programadas que apunten a la vieja. **No borres esa tarea: borra
+  también la sesión.** A Sebas, el link de la nueva.
 
 ## 3. Dónde vive cada cosa
 

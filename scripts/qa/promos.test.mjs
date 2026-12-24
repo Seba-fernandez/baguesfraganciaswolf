@@ -1,4 +1,4 @@
-// Pruebas del lector de promos del ciclo (src/lib/ciclo/leerPromos.js), con el
+// Pruebas del lector de promos del ciclo (src/lib/ciclo/leer/leerPromos.js), con el
 // catalogo real de Bagues ciclo 12/2026:
 //   - bagues-c12-promos.json: los textos con posicion (pdf.js) de los pliegos
 //     del PDF que tienen promos o estan justo al lado del rango (el PDF pesa
@@ -10,9 +10,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { leerPromos, codigosDeRegla, paginasImpresas, proponerPromosCiclo, promosDelPdf, propuestaDePromos, promosCicloResultantes } from '../../src/lib/ciclo/leerPromos.js';
-import { leerBagues } from '../../src/lib/ciclo/leerBagues.js';
-import { compararCiclo } from '../../src/lib/ciclo/comparar.js';
+import { leerPromos, codigosDeRegla, paginasImpresas, proponerPromosCiclo, promosDelPdf, propuestaDePromos, promosCicloResultantes } from '../../src/lib/ciclo/leer/leerPromos.js';
+import { leerBagues } from '../../src/lib/ciclo/leer/leerBagues.js';
+import { compararCiclo } from '../../src/lib/ciclo/decidir/comparar.js';
 import { calcularCarrito, precioCadaUno } from '../../src/lib/promos.js';
 
 const F = path.join(import.meta.dirname, 'fixtures');
@@ -245,7 +245,7 @@ ok('propuesta: la misma promo ya cargada se marca "sin cambios"', () => {
 const RUTA = process.env.BAGUES_C12_PDF || '/mnt/user-data/uploads/Catálogo_Bagues_C1226.pdf';
 if (fs.existsSync(RUTA)) {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-  const { leerPdf } = await import('../../src/lib/ciclo/pdf.js');
+  const { leerPdf } = await import('../../src/lib/ciclo/leer/pdf.js');
   const completo = await leerPdf(pdfjs, fs.readFileSync(RUTA));
   verificar(completo, 'PDF entero');
   const todos = verificarLector(completo, 'PDF entero');

@@ -2,10 +2,10 @@
 // Solo datos inventados: el repo es publico y esto no lleva datos del proveedor.
 //   node scripts/qa/lector.test.mjs
 import assert from 'node:assert/strict';
-import { leerTabla, entero } from '../../src/lib/ciclo/leerTabla.js';
-import { sugerirPerfume, limpiarTitulo, distanciaConEstrellas } from '../../src/lib/ciclo/resolverNombre.js';
-import { compararCiclo } from '../../src/lib/ciclo/comparar.js';
-import { decisionInicial, nuevosParaAplicar } from '../../src/lib/ciclo/panel.js';
+import { leerTabla, entero } from '../../src/lib/ciclo/leer/leerTabla.js';
+import { sugerirPerfume, limpiarTitulo, distanciaConEstrellas } from '../../src/lib/ciclo/decidir/resolverNombre.js';
+import { compararCiclo } from '../../src/lib/ciclo/decidir/comparar.js';
+import { decisionInicial, nuevosParaAplicar } from '../../src/lib/ciclo/decidir/panel.js';
 
 let n = 0;
 const ok = (nombre, fn) => { fn(); n++; console.log(`  ok  ${nombre}`); };

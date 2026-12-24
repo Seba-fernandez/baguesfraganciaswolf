@@ -10,8 +10,8 @@
 //   filas   los perfumes de la base (products, con presentaciones)
 //   leidos  { unlock: [...] | null, bagues: [...] | null }  (null = no se subio ese PDF)
 // Salida: { operaciones, grupos, alertas, bloqueos, resumen }
-import { PREFIJO_UNLOCK } from './leerUnlock.js';
-import { PREFIJO_BAGUES, PRECIO_MINIMO, PRECIO_MAXIMO } from './leerBagues.js';
+import { PREFIJO_UNLOCK } from '../leer/leerUnlock.js';
+import { PREFIJO_BAGUES, PRECIO_MINIMO, PRECIO_MAXIMO } from '../leer/leerBagues.js';
 import { sugerirPerfume } from './resolverNombre.js';
 
 /** Si el ciclo desactiva mas que esta parte de una linea, se frena: puede ser el PDF equivocado. */

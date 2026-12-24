@@ -2,15 +2,15 @@
 // Solo datos inventados: el repo es publico.
 //   node scripts/qa/proceso.test.mjs
 import assert from 'node:assert/strict';
-import { revisarPrecio, conPrecio } from '../../src/lib/ciclo/precios.js';
-import { leerVisor, bloquesDePrecio, cajaDelVisor, codigoDeCiclo, ciclosSiguientes } from '../../src/lib/ciclo/leerVisor.js';
-import { armarPlantilla } from '../../src/lib/ciclo/plantilla.js';
-import { leerTabla } from '../../src/lib/ciclo/leerTabla.js';
-import { leerUnlock } from '../../src/lib/ciclo/leerUnlock.js';
-import { compararCiclo } from '../../src/lib/ciclo/comparar.js';
+import { revisarPrecio, conPrecio } from '../../src/lib/ciclo/decidir/precios.js';
+import { leerVisor, bloquesDePrecio, cajaDelVisor, codigoDeCiclo, ciclosSiguientes } from '../../src/lib/ciclo/leer/leerVisor.js';
+import { armarPlantilla } from '../../src/lib/ciclo/leer/plantilla.js';
+import { leerTabla } from '../../src/lib/ciclo/leer/leerTabla.js';
+import { leerUnlock } from '../../src/lib/ciclo/leer/leerUnlock.js';
+import { compararCiclo } from '../../src/lib/ciclo/decidir/comparar.js';
 import { leerCatalogoVisor, esCicloDelVisor } from '../../supabase/functions/tiendas/visor.js';
-import { prepararCiclo, typeDeFicha, cierreSiguiente, leerBaguesOnline, leerUnlockOnline } from '../../src/lib/ciclo/preparar.js';
-import { nuevosParaAplicar } from '../../src/lib/ciclo/panel.js';
+import { prepararCiclo, typeDeFicha, cierreSiguiente, leerBaguesOnline, leerUnlockOnline } from '../../src/lib/ciclo/decidir/preparar.js';
+import { nuevosParaAplicar } from '../../src/lib/ciclo/decidir/panel.js';
 import { idDelPdf, pedirPdf } from '../../supabase/functions/tiendas/drive.js';
 import { diferencias } from '../vigilancia/diferencias.mjs';
 

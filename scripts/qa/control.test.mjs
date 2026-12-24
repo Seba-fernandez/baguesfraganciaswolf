@@ -1,11 +1,11 @@
-// Pruebas de la carga de un toque (lib/ciclo/control.js): que entra solo, que se
+// Pruebas de la carga de un toque (lib/ciclo/decidir/control.js): que entra solo, que se
 // aparta y que frena todo. Al final, un simulacro que rompe el catalogo al azar.
 // Solo datos inventados: el repo es publico.
 //   node scripts/qa/control.test.mjs
 import assert from 'node:assert/strict';
-import { controlarCiclo, deshacerCiclo } from '../../src/lib/ciclo/control.js';
-import { ciclosParaHoy, unirBagues } from '../../src/lib/ciclo/preparar.js';
-import { leerTabla } from '../../src/lib/ciclo/leerTabla.js';
+import { controlarCiclo, deshacerCiclo } from '../../src/lib/ciclo/decidir/control.js';
+import { ciclosParaHoy, unirBagues } from '../../src/lib/ciclo/decidir/preparar.js';
+import { leerTabla } from '../../src/lib/ciclo/leer/leerTabla.js';
 
 let n = 0;
 const ok = (nombre, fn) => { fn(); n++; console.log(`  ok  ${nombre}`); };

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { pesos } from '../../../lib/format';
-import { revisarPrecio } from '../../../lib/ciclo/precios.js';
+import { revisarPrecio } from '../../../lib/ciclo/decidir/precios.js';
 import { precioCadaUno } from '../../../lib/promos';
-import { guardarPromos } from '../../../lib/ciclo/servidor.js';
+import { guardarPromos } from '../../../lib/ciclo/aplicar/servidor.js';
 import s from '../panel.module.css';
 import c from './Ciclo.module.css';
 

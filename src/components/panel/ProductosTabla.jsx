@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Toggle from '../ui/Toggle';
-import { revisarPrecio, conPrecio } from '../../lib/ciclo/precios.js';
+import { revisarPrecio, conPrecio } from '../../lib/ciclo/decidir/precios.js';
 import s from './panel.module.css';
 
 /**

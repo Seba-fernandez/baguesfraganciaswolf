@@ -10,15 +10,15 @@
 //   ponerFoto       pone una foto ya subida (desde el celular) en el perfume
 //   aplicarCiclo    registra la carga y llama a aplicar_ciclo() UNA sola vez: precios, ciclo y
 //                   promos 2x1 (settings.promos_ciclo y grupo_promo) entran juntos o no entra nada
-import { supabase } from '../supabase';
-import { leerPdf } from './pdf.js';
-import { leerUnlock } from './leerUnlock.js';
-import { leerBagues } from './leerBagues.js';
-import { leerTabla, TAMANO_MAXIMO_TABLA } from './leerTabla.js';
-import { lineaDePaginas } from './panel.js';
-import { cicloDelPdf } from './comparar.js';
-import { promosDelPdf } from './leerPromos.js';
-import { codigoDeCiclo } from './leerVisor.js';
+import { supabase } from '../../supabase';
+import { leerPdf } from '../leer/pdf.js';
+import { leerUnlock } from '../leer/leerUnlock.js';
+import { leerBagues } from '../leer/leerBagues.js';
+import { leerTabla, TAMANO_MAXIMO_TABLA } from '../leer/leerTabla.js';
+import { lineaDePaginas } from '../decidir/panel.js';
+import { cicloDelPdf } from '../decidir/comparar.js';
+import { promosDelPdf } from '../leer/leerPromos.js';
+import { codigoDeCiclo } from '../leer/leerVisor.js';
 import { paramsDeAplicar } from './llamada.js';
 
 export const TAMANO_MAXIMO_PDF = 60 * 1024 * 1024;
@@ -143,10 +143,10 @@ export async function traerPdfDeDrive(ciclo, linea) {
   return leido;
 }
 
-const TABLAS = import.meta.glob('../../data/ciclos/*.csv', { query: '?raw', import: 'default' });
+const TABLAS = import.meta.glob('../../../data/ciclos/*.csv', { query: '?raw', import: 'default' });
 /** La tabla del ciclo guardada en el repo, si hay. */
 export async function traerTabla(ciclo) {
-  const abrir = TABLAS[`../../data/ciclos/${ciclo}.csv`];
+  const abrir = TABLAS[`../../../data/ciclos/${ciclo}.csv`];
   return abrir ? leerTabla(await abrir()) : null;
 }
 

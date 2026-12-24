@@ -3,10 +3,10 @@
 // Este archivo solo busca y manda (importa servidor.js: es del panel). Que se
 // aplica, que se aparta y que frena todo lo decide control.js, que es puro.
 import { leerArchivo, aplicarCiclo, traerPreparado, traerTabla, traerPdfDeDrive } from './servidor.js';
-import { codigoDeCiclo, ciclosSiguientes } from './leerVisor.js';
-import { prepararCiclo, leerBaguesOnline, leerUnlockOnline, unirBagues, ciclosParaHoy } from './preparar.js';
-import { ofertasDeShopify } from './cruce.js';
-import { controlarCiclo, deshacerCiclo } from './control.js';
+import { codigoDeCiclo, ciclosSiguientes } from '../leer/leerVisor.js';
+import { prepararCiclo, leerBaguesOnline, leerUnlockOnline, unirBagues, ciclosParaHoy } from '../decidir/preparar.js';
+import { ofertasDeShopify } from '../leer/cruce.js';
+import { controlarCiclo, deshacerCiclo } from '../decidir/control.js';
 
 const HOY = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Cordoba' });
 

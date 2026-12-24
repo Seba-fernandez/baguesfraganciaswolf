@@ -7,8 +7,8 @@
 //   - armar la lista de codigos nuevos que recibe aplicar_ciclo();
 //   - que perfumes activos se quedan sin foto;
 //   - donde va la caja en la foto de la pared vino.
-import { PREFIJO_UNLOCK } from './leerUnlock.js';
-import { PREFIJO_BAGUES } from './leerBagues.js';
+import { PREFIJO_UNLOCK } from '../leer/leerUnlock.js';
+import { PREFIJO_BAGUES } from '../leer/leerBagues.js';
 
 export const GENEROS = ['femenino', 'masculino', 'unisex'];
 

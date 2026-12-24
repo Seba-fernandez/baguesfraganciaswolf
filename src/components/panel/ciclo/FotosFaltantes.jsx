@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { fotoDe } from '../../../lib/fotos';
-import { fotosQueFaltan } from '../../../lib/ciclo/panel.js';
-import { buscarCaja, imagenDeTienda, subirFoto, ponerFoto } from '../../../lib/ciclo/servidor.js';
-import { fotoEnPared } from '../../../lib/ciclo/fotoPared.js';
+import { fotosQueFaltan } from '../../../lib/ciclo/decidir/panel.js';
+import { buscarCaja, imagenDeTienda, subirFoto, ponerFoto } from '../../../lib/ciclo/aplicar/servidor.js';
+import { fotoEnPared } from '../../../lib/ciclo/aplicar/fotoPared.js';
 import ImageUpload from '../../ui/ImageUpload';
 import s from '../panel.module.css';
 import c from './Ciclo.module.css';

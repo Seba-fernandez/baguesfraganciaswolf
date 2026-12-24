@@ -1,9 +1,9 @@
-// Pruebas de lo que el panel le manda a aplicar_ciclo() (src/lib/ciclo/llamada.js)
+// Pruebas de lo que el panel le manda a aplicar_ciclo() (src/lib/ciclo/aplicar/llamada.js)
 // y de las reglas de la migracion 0017. Sin framework:
 //   node scripts/qa/llamada.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { paramsDeAplicar } from '../../src/lib/ciclo/llamada.js';
+import { paramsDeAplicar } from '../../src/lib/ciclo/aplicar/llamada.js';
 
 let n = 0;
 const prueba = (nombre, fn) => { fn(); n += 1; console.log(`  ok  ${nombre}`); };
@@ -47,7 +47,7 @@ prueba('promos que no son una lista frenan antes de llamar', () => {
 });
 
 prueba('el panel ya no tiene el camino de dos pasos (aplicarPromos) ni escribe settings suelto', () => {
-  const servidor = leer('src/lib/ciclo/servidor.js');
+  const servidor = leer('src/lib/ciclo/aplicar/servidor.js');
   const pantalla = leer('src/components/panel/ciclo/CicloScreen.jsx');
   assert.ok(!/aplicarPromos/.test(servidor + pantalla), 'quedo aplicarPromos');
   assert.ok(!/from\('settings'\)/.test(servidor), 'servidor.js escribe settings directo');

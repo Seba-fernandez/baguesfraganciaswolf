@@ -1,8 +1,8 @@
 // node scripts/qa/tabla13.test.mjs — la tabla del ciclo 13/26 se lee entera.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { leerTabla } from '../../src/lib/ciclo/leerTabla.js';
-import { problemaDeLeido } from '../../src/lib/ciclo/comparar.js';
+import { leerTabla } from '../../src/lib/ciclo/leer/leerTabla.js';
+import { problemaDeLeido } from '../../src/lib/ciclo/decidir/comparar.js';
 
 const t = leerTabla(fs.readFileSync(new URL('../../src/data/ciclos/C1326.csv', import.meta.url), 'utf8'));
 assert.deepEqual(t.ciclo, { nombre: 'Ciclo 13/26', hasta: '2027-01-08' });

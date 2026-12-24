@@ -9,10 +9,10 @@
 // Funcion pura: scripts/qa/control.test.mjs.
 import { compararCiclo, parecido } from './comparar.js';
 import { nuevosParaAplicar, decisionInicial } from './panel.js';
-import { codigoDeCiclo } from './leerVisor.js';
-import { propuestaDePromos, promosCicloResultantes } from './leerPromos.js';
-import { cruzador } from './cruce.js';
-import { PRECIO_MIN, PRECIO_MAX } from '../minis.js';
+import { codigoDeCiclo } from '../leer/leerVisor.js';
+import { propuestaDePromos, promosCicloResultantes } from '../leer/leerPromos.js';
+import { cruzador } from '../leer/cruce.js';
+import { PRECIO_MIN, PRECIO_MAX } from '../../minis.js';
 
 /** Mas que esta parte de la linea ilegible o con saltos raros: el problema es el catalogo, no el perfume. */
 export const TOPE_DUDOSOS = 0.2;

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { pesos } from '../../lib/format';
 import { minisDe, resumenPrecios, armarCambio, ML_MINI } from '../../lib/minis.js';
-import { aplicarPreciosMinis } from '../../lib/ciclo/servidor.js';
+import { aplicarPreciosMinis } from '../../lib/ciclo/aplicar/servidor.js';
 import s from './panel.module.css';
 import m from './PreciosMinis.module.css';
 

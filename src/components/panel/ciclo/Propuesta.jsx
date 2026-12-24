@@ -1,5 +1,5 @@
 import { pesos } from '../../../lib/format';
-import { decisionInicial, GENEROS } from '../../../lib/ciclo/panel.js';
+import { decisionInicial, GENEROS } from '../../../lib/ciclo/decidir/panel.js';
 import s from '../panel.module.css';
 import c from './Ciclo.module.css';
 

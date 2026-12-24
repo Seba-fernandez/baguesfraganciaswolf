@@ -2,7 +2,7 @@
 
 Cuando el catálogo de Bagués llega solo como visor online (sin PDF), el ciclo se
 carga con una tabla: Panel > Catálogo > "Cargar ciclo nuevo" > subir el CSV.
-El panel la lee con `src/lib/ciclo/leerTabla.js`, muestra la propuesta y aplica
+El panel la lee con `src/lib/ciclo/leer/leerTabla.js`, muestra la propuesta y aplica
 con `aplicar_ciclo()` (respaldo, todo o nada, nunca borra).
 
 ## Ciclo 13/26 (14 dic 2026 a 8 ene 2027)

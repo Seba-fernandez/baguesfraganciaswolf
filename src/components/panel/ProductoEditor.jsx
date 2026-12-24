@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { GENEROS, MOMENTOS, ML_SUGERIDOS } from '../../data/constants';
 import ImageUpload from '../ui/ImageUpload';
 import Toggle from '../ui/Toggle';
-import { revisarPrecio, conPrecio } from '../../lib/ciclo/precios.js';
+import { revisarPrecio, conPrecio } from '../../lib/ciclo/decidir/precios.js';
 import s from './panel.module.css';
 
 const vacio = {
@@ -39,7 +39,7 @@ export default function ProductoEditor({ producto, onClose, onCreate, onUpdate, 
   async function guardar() {
     setError(null);
     if (!form.nombre.trim()) { setError('Poné un nombre'); return; }
-    // Cada precio que cambio se revisa contra el que estaba (lib/ciclo/precios.js).
+    // Cada precio que cambio se revisa contra el que estaba (lib/ciclo/decidir/precios.js).
     const presentaciones = [];
     const saltos = [];
     for (const p of form.presentaciones) {

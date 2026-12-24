@@ -255,7 +255,7 @@ Cada una costó un error real. Antes de "arreglar" algo parecido, leer esto.
   reescrito entero.
 - **Las minis de Unlock tienen un cartel con DOS precios** (lista y ciclo) y el
   rótulo puede venir partido en dos. Leer uno solo las dejó a precio de lista.
-- **Todo precio escrito a mano pasa por `lib/ciclo/precios.js`.** Sin tope, dos
+- **Todo precio escrito a mano pasa por `lib/ciclo/decidir/precios.js`.** Sin tope, dos
   precios pegados publicaron un perfume a $ 1.919.921.299.
 - **La base guarda como 1 cualquier línea de pedido con más de 20 unidades**
   (`crear_pedido_web`, sin avisar): por eso `CANTIDAD_MAXIMA` es 20 y el aviso

@@ -11,7 +11,7 @@
 // La caja llega como Blob desde la funcion "tiendas" de Supabase (las fotos de
 // bagues.com.ar tienen fondo transparente). Se usa createImageBitmap sobre el
 // Blob: el canvas no queda "contaminado" y se puede exportar.
-import { FOTO, lugarDeCaja } from './panel.js';
+import { FOTO, lugarDeCaja } from '../decidir/panel.js';
 
 export const PARED = '/fondo/pared-vacia-900.webp';
 const UMBRAL_ALFA = 16; // de 255: lo menos opaco que cuenta como caja

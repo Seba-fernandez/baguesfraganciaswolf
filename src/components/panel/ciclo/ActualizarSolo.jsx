@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { actualizarCatalogo, deshacerCatalogo } from '../../../lib/ciclo/automatico.js';
+import { actualizarCatalogo, deshacerCatalogo } from '../../../lib/ciclo/aplicar/automatico.js';
 import { pesos } from '../../../lib/format';
 import s from '../panel.module.css';
 import c from './Ciclo.module.css';

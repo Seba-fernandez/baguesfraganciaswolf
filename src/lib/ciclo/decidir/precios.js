@@ -5,7 +5,7 @@
 // ("19199" + "21299") y la tienda mostro $ 1.919.921.299. La carga del ciclo ya
 // estaba protegida por aplicar_ciclo(); los cambios a mano, no. Mismos topes
 // que la base (migracion 0017). Sin JSX ni base: scripts/qa/precios.test.mjs
-import { PRECIO_MIN, PRECIO_MAX, SALTO, aEntero } from '../minis.js';
+import { PRECIO_MIN, PRECIO_MAX, SALTO, aEntero } from '../../minis.js';
 
 const pesos = (n) => `$ ${Number(n).toLocaleString('es-AR')}`;
 

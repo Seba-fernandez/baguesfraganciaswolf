@@ -5,7 +5,7 @@
 //   VITE_SUPABASE_URL=... VITE_SUPABASE_ANON_KEY=... node scripts/vigilancia/precios.mjs informe.md
 import fs from 'node:fs';
 import { leerCatalogoVisor } from '../../supabase/functions/tiendas/visor.js';
-import { codigoDeCiclo, ciclosSiguientes } from '../../src/lib/ciclo/leerVisor.js';
+import { codigoDeCiclo, ciclosSiguientes } from '../../src/lib/ciclo/leer/leerVisor.js';
 import { diferencias } from './diferencias.mjs';
 
 const { VITE_SUPABASE_URL: URL_BASE, VITE_SUPABASE_ANON_KEY: CLAVE } = process.env;

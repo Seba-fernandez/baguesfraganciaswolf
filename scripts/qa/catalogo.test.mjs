@@ -10,11 +10,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { leerUnlock } from '../../src/lib/ciclo/leerUnlock.js';
-import { leerBagues, cajaAntesDeType } from '../../src/lib/ciclo/leerBagues.js';
-import { compararCiclo, cicloDelPdf, parecido, problemaDeLeido } from '../../src/lib/ciclo/comparar.js';
-import { precioDeTexto } from '../../src/lib/ciclo/pdf.js';
-import { lineaDePaginas, decisionInicial, nuevosParaAplicar, fotosQueFaltan, lugarDeCaja, FOTO } from '../../src/lib/ciclo/panel.js';
+import { leerUnlock } from '../../src/lib/ciclo/leer/leerUnlock.js';
+import { leerBagues, cajaAntesDeType } from '../../src/lib/ciclo/leer/leerBagues.js';
+import { compararCiclo, cicloDelPdf, parecido, problemaDeLeido } from '../../src/lib/ciclo/decidir/comparar.js';
+import { precioDeTexto } from '../../src/lib/ciclo/leer/pdf.js';
+import { lineaDePaginas, decisionInicial, nuevosParaAplicar, fotosQueFaltan, lugarDeCaja, FOTO } from '../../src/lib/ciclo/decidir/panel.js';
 
 const F = path.join(import.meta.dirname, 'fixtures');
 const unlockPaginas = JSON.parse(fs.readFileSync(path.join(F, 'unlock-c10.json'), 'utf8'));
@@ -178,7 +178,7 @@ ok('Avisa un salto de precio raro', () => {
   assert.ok(r.grupos.precios.find((p) => p.codigo === '20282011').sospechoso);
 });
 
-// --- Lo que decide la pantalla del panel (src/lib/ciclo/panel.js) ---
+// --- Lo que decide la pantalla del panel (src/lib/ciclo/decidir/panel.js) ---
 ok('La linea de cada PDF sale de sus codigos', () => {
   assert.equal(lineaDePaginas(unlockPaginas).linea, 'unlock');
   assert.equal(lineaDePaginas(baguesPaginas).linea, 'bagues');

@@ -9,8 +9,8 @@
 //   hasta cuando va     la tabla, o el cierre anterior + 28 dias
 //   Unlock              su catalogo online (o el PDF que se suba)
 // Pura: scripts/qa/proceso.test.mjs. Nada de esto escribe en la base.
-import { leerVisor, bloquesDePrecio, codigoDeCiclo } from './leerVisor.js';
-import { cruzador } from './cruce.js';
+import { leerVisor, bloquesDePrecio, codigoDeCiclo } from '../leer/leerVisor.js';
+import { cruzador } from '../leer/cruce.js';
 
 const DIAS_DE_CICLO = 28; // 10/26 al 13/26: 16/10, 13/11, 11/12 y 8/1
 const plano = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')

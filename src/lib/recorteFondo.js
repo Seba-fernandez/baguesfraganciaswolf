@@ -98,7 +98,7 @@ export async function recortarFondo(fuente) {
 
 /**
  * La foto lista para la tienda: sin fondo y sobre la pared vino, 900 x 1200,
- * con sombra y reflejo (lib/ciclo/fotoPared.js). Devuelve { blob, tipo, aviso, recortada }.
+ * con sombra y reflejo (lib/ciclo/aplicar/fotoPared.js). Devuelve { blob, tipo, aviso, recortada }.
  */
 export async function armarFotoProducto(fuente) {
   const { blob, recortada } = await recortarFondo(fuente);

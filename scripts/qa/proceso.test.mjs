@@ -145,6 +145,9 @@ await ok('alarma: compara Bagués por codigo y Unlock por nombre tapado y ml', (
   assert.deepEqual(d.precios.map((x) => [x.codigo, x.tienda, x.proveedora]), [['10280001', 24000, 20000], ['20280001', 40000, 39000]]);
   assert.deepEqual(d.nuevos.map((x) => x.codigo), ['10280003']);
   assert.deepEqual(diferencias(BASE, null, []).precios, []);
+  // Confirmado en el catalogo: no avisa. Si la tienda tiene otro precio, si.
+  assert.deepEqual(diferencias(BASE, null, tienda, { 20280001: 40000 }).precios, []);
+  assert.equal(diferencias(BASE, null, tienda, { 20280001: 41000 }).precios.length, 1);
 });
 
 console.log(`\n${n} pruebas del proceso de carga, todas pasan.`);

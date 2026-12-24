@@ -27,4 +27,5 @@ el panel pide confirmarlas contra la página 9 del PDF antes de aplicar. La caus
 cartel "FRAGANCIAS MINI" partido en dos y con dos precios) está arreglada en `leerUnlock.js`.
 
 Bagués se cruzó con el buscador del visor: 86 de 86 códigos y precios iguales.
-Black XS (20282016): la tabla dice $ 42.999 y la tienda $ 42.299. Mirarlo en la página 12.
+Dos precios no coinciden con unlock.com.ar y Sebas los confirmó en el catálogo (24/12/2026):
+212 VIP Party 80 ml (20281031) a $ 29.199 y Black XS 75 ml (20282016) a $ 42.999.

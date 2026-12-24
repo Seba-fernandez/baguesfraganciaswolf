@@ -10,7 +10,13 @@ const nombreTapado = (t) => plano(t).replace(/\b(MINI|UNLOCK|\d+ ?ML)\b/g, '').r
 // "*" es cualquier letra; el resto ya son solo A-Z, 0-9 y espacios (nada que escapar).
 const patron = (t) => new RegExp(`^${nombreTapado(t).replace(/\*/g, '.')}$`);
 
-export function diferencias(filas, visor, tiendaUnlock) {
+// Precios que Sebas miro en el catalogo y que la web de Unlock muestra distinto: manda
+// el catalogo. Valen solo para ese ciclo y mientras la tienda tenga ese mismo precio.
+export const CONFIRMADOS = {
+  C1326: { 20281031: 29199, 20282016: 42999 },
+};
+
+export function diferencias(filas, visor, tiendaUnlock, confirmados = {}) {
   const activos = [];
   const todos = new Set();
   for (const f of filas) for (const p of f.presentaciones || []) {
@@ -20,7 +26,7 @@ export function diferencias(filas, visor, tiendaUnlock) {
   }
   const precios = [];
   const anotar = (x, proveedora) => {
-    if (Number(x.p.precio) !== proveedora) precios.push({ codigo: x.codigo, nombre: x.f.nombre, ml: x.p.ml, tienda: Number(x.p.precio), proveedora });
+    if (Number(x.p.precio) !== proveedora && confirmados[x.codigo] !== Number(x.p.precio)) precios.push({ codigo: x.codigo, nombre: x.f.nombre, ml: x.p.ml, tienda: Number(x.p.precio), proveedora });
   };
 
   const bagues = visor ? leerVisor(visor) : [];

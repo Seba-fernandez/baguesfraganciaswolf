@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import { leerCatalogoVisor } from '../../supabase/functions/tiendas/visor.js';
 import { codigoDeCiclo, ciclosSiguientes } from '../../src/lib/ciclo/leerVisor.js';
-import { diferencias } from './diferencias.mjs';
+import { diferencias, CONFIRMADOS } from './diferencias.mjs';
 
 const { VITE_SUPABASE_URL: URL_BASE, VITE_SUPABASE_ANON_KEY: CLAVE } = process.env;
 if (!URL_BASE || !CLAVE) throw new Error('Faltan VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY');
@@ -35,7 +35,7 @@ for (const c of ciclosSiguientes(ciclo)) {
 }
 const usado = vencido && siguiente ? siguiente : { ciclo, productos: ciclo ? await leerCatalogoVisor(ciclo) : null };
 const unlock = (await json('https://unlock.com.ar/products.json?limit=250')).products || [];
-const { precios, nuevos } = diferencias(filas, usado.productos, unlock);
+const { precios, nuevos } = diferencias(filas, usado.productos, unlock, CONFIRMADOS[usado.ciclo]);
 
 const partes = [];
 if (vencido) partes.push(`**${ajustes.ciclo_nombre} venció el ${ajustes.ciclo_hasta.split('-').reverse().join('/')}** y la tienda sigue con esos precios.`);

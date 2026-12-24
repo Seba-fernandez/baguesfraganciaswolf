@@ -46,6 +46,12 @@ frasco en la foto original. Hoy lo llevan Acqua di Giò, Armani My Way y Sì, Ve
 Good Girl, J'adore, Kenzo Amour y Flower, Nina, Pure XS, Scandal pour Homme,
 Scandal Le Parfum Intense y Creed Aventus.
 
+### Un Bagués que no tiene PNG en su web
+
+El frasco de 50 ml es siempre el mismo: solo cambia la etiqueta.
+`etiqueta_sobre_frasco.py` pone la etiqueta real (recortada del catálogo online)
+sobre un frasco en alta de bagues.com.ar. Así se hizo Atlántica (24/12/2026).
+
 ### Las máscaras: `datos/mascaras/`
 
 La máscara del frasco la calcula **una sola vez** `mascaras.py` con
@@ -188,3 +194,8 @@ producto, y esa le gana a todas las de este pipeline. Está explicado en
 - **Manhattan** (Bagués, tipo 212 VIP): no está en la tienda de Bagués; solo en
   el PDF del catálogo general, que pesa demasiado para bajarlo por el conector.
   Hasta que se agregue, la ficha muestra la inicial.
+
+### Máscaras retocadas a mano
+
+`bagues-le-male-elixir__unlock`: rembg dejaba transparentes las rayas negras del
+frasco y sumaba dos luces del fondo al cuello. Si se recalcula, hay que rellenarla.

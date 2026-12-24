@@ -29,6 +29,12 @@
       "origen": "bagues.com.ar Manhattan Black Red Eau de Parfum"
     }
   },
+  "bagues-212-vip-fem": {
+    "bagues": {
+      "url": "https://cdn.shopify.com/s/files/1/0621/1944/4614/files/Transparente_0007_Manhatan-fem.png",
+      "origen": "bagues.com.ar Manhattan Femenino Eau de Parfum"
+    }
+  },
   "bagues-9pm": {
     "bagues": {
       "url": "https://cdn.shopify.com/s/files/1/0621/1944/4614/files/JEDDAH.png",
@@ -181,6 +187,11 @@
     "bagues": {
       "url": "https://cdn.shopify.com/s/files/1/0621/1944/4614/files/FotoProducto_0010_Hawai_Mas_2025_frasco_frente_transparente_montaje_1.png",
       "origen": "bagues.com.ar Hawai Masculino Eau de Parfum"
+    },
+    "unlock": {
+      "archivo": "scripts/fotos/fuentes/unlock-le-male-elixir.png",
+      "origen": "Catálogo Unlock C13 (visor), página 25",
+      "tratamiento": "estudio"
     }
   },
   "bagues-libre": {
@@ -658,6 +669,10 @@
       "url": "https://cdn.shopify.com/s/files/1/0665/4456/6445/files/UNLOCKMoschino.png",
       "origen": "unlock.com.ar M*SCHIN* T*Y 2",
       "podio": true
+    },
+    "bagues": {
+      "archivo": "scripts/fotos/fuentes/bagues-atlantica.png",
+      "origen": "Etiqueta: catálogo Bagués C13, página 86. Frasco: bagues.com.ar Davos (mismo envase). Ver etiqueta_sobre_frasco.py"
     }
   },
   "unlock-nina-ricci-nina": {

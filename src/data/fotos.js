@@ -5,6 +5,7 @@
 // desde el panel, en la ficha del producto, y esa gana sobre estas.
 export const FOTO_UNLOCK = new Set([
   "bagues-baccarat-rouge",
+  "bagues-le-male-elixir",
   "unlock-212-heroes-fem",
   "unlock-212-heroes-hom",
   "unlock-212-vip-party",
@@ -66,6 +67,7 @@ export const FOTO_BAGUES = new Set([
   "bagues-212-sexy",
   "bagues-212-vip-black",
   "bagues-212-vip-black-red",
+  "bagues-212-vip-fem",
   "bagues-9pm",
   "bagues-acqua-di-gioia",
   "bagues-adg-profondo",
@@ -135,6 +137,7 @@ export const FOTO_BAGUES = new Set([
   "unlock-la-belle-paradise-garden",
   "unlock-la-vie-est-belle",
   "unlock-le-beau",
+  "unlock-moschino-toy-2",
   "unlock-olympea",
   "unlock-one-million",
   "unlock-polo-blue",

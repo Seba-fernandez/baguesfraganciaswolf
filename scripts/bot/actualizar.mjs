@@ -57,6 +57,7 @@ async function leerImagenes(online) {
     correr(['-m', 'pip', 'install', '--quiet', ...LIBRERIAS]);
     correr([path.join(RAIZ, 'scripts/bot/leer_paginas.py'), path.join(dir, 'p.json'), path.join(dir, 'o.json')]);
     const leidas = JSON.parse(fs.readFileSync(path.join(dir, 'o.json'), 'utf8'));
+    console.log(`Leí ${leidas.length} páginas como imagen.`);
     return { bagues: leidas.filter((p) => p.linea === 'bagues'), unlock: leidas.filter((p) => p.linea === 'unlock') };
   } catch (e) {
     console.log(`No pude leer las páginas como imagen: ${e.message}`);
@@ -78,8 +79,8 @@ if (online) {
   const tabla = fs.existsSync(archivo) ? leerTabla(fs.readFileSync(archivo, 'utf8')) : null;
   const armar = (paginas) => planDelBot({ filas, ajustes, cargas, online, webs: { bagues: b, unlock: u }, tabla, paginas, hoy });
   plan = armar(null);
-  // La lectura de imagenes tarda unos minutos: solo al cambiar de ciclo.
-  if (plan.cambiaCiclo && !plan.esperar && !plan.frenos.length) plan = armar(await leerImagenes(online));
+  // La lectura de imagenes tarda unos minutos: solo al cambiar de ciclo (y en el ensayo, para probarla).
+  if ((plan.cambiaCiclo || ENSAYO) && !plan.esperar && !plan.frenos.length) plan = armar(await leerImagenes(online));
 }
 
 if (plan && !plan.esperar && !plan.frenos.length && !ENSAYO) {

@@ -7,9 +7,10 @@
 //                       3) el que muestra bagues.com.ar
 //   nombre de lo nuevo  el "Type" de bagues.com.ar
 //   hasta cuando va     la tabla, o el cierre anterior + 28 dias
-//   Unlock              la tabla del ciclo o el PDF de la carpeta de Drive
+//   Unlock              su catalogo online (o el PDF que se suba)
 // Pura: scripts/qa/proceso.test.mjs. Nada de esto escribe en la base.
 import { leerVisor, bloquesDePrecio, codigoDeCiclo } from './leerVisor.js';
+import { cruzador } from './cruce.js';
 
 const DIAS_DE_CICLO = 28; // 10/26 al 13/26: 16/10, 13/11, 11/12 y 8/1
 const plano = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')
@@ -90,19 +91,72 @@ export function conFicha(leidos, filas, web) {
  *   ciclo      "C1326", el que se va a cargar
  *   productos  lo del visor;  web: [{ titulo, precio, lista, descripcion }]
  *   tabla      lo de leerTabla() para ese ciclo, o null
- *   unlockPdf  lo leido del PDF de Drive, o null
- * Devuelve { ciclo: { nombre, hasta }, listas, unlock, deDonde }.
+ *   unlockSubido, unlockOnline, unlockPdf  Unlock segun de donde salio, o null
+ * Devuelve { ciclo: { nombre, hasta }, listas, unlock }.
  */
-export function prepararCiclo({ ciclo, productos, web = [], tabla = null, unlockPdf = null, filas = [], ajustes = {}, hastaPdf = null }) {
+export function prepararCiclo({ ciclo, productos, web = [], tabla = null, unlockSubido = null, unlockOnline = null, unlockPdf = null, filas = [], ajustes = {}, hastaPdf = null }) {
   const mismoCiclo = codigoDeCiclo(ajustes.ciclo_nombre) === ciclo;
   const hasta = tabla?.ciclo?.hasta || hastaPdf || (mismoCiclo ? ajustes.ciclo_hasta : cierreSiguiente(ajustes.ciclo_hasta)) || null;
-  const unlock = tabla?.unlock?.length ? tabla.unlock : unlockPdf;
+  // Lo que sube Sebas manda; despues, lo publicado; la tabla y el PDF de Drive son el respaldo.
+  const unlock = [unlockSubido, unlockOnline, tabla?.unlock, unlockPdf].find((l) => l?.length);
   return {
     ciclo: { nombre: `Ciclo ${Number(ciclo.slice(1, 3))}/${ciclo.slice(3)}`, hasta },
     listas: tachadosDe(productos, { tabla, web, filas, mismoCiclo }),
     unlock: unlock || null,
-    deDonde: tabla?.unlock?.length ? 'tabla' : unlockPdf ? 'pdf' : null,
   };
+}
+
+const tapado = (t) => String(t || '').toUpperCase().replace(/\bUNLOCK\b|\d+\s*ML\b/g, ' ').replace(/[^A-Z0-9*]+/g, ' ').trim();
+
+/**
+ * Unlock desde su catalogo online. El precio y los ml son datos; el tachado no
+ * viene: sale de la tabla del ciclo, de unlock.com.ar (mismo nombre tapado y
+ * precio) o, si es el ciclo ya cargado, del que tiene la tienda. Sin eso va sin
+ * tachado: uno del ciclo anterior no se arrastra.
+ * Un codigo nuevo se reconoce si su nombre tapado es el de otro tamaño ya
+ * cargado ("B*D B*Y" de 25 ml es Bad Boy: el de 100 tambien).
+ */
+export function leerUnlockOnline(productos, { tabla = null, ofertas = [], filas = [], mismoCiclo = false } = {}) {
+  const deTabla = new Map((tabla?.unlock || []).map((p) => [p.codigo, p]));
+  const enBase = new Map(filas.flatMap((f) => (f.presentaciones || []).filter((p) => p.codigo).map((p) => [String(p.codigo), { f, p }])));
+  const aromas = new Map();
+  for (const p of productos) {
+    const f = enBase.get(p.codigo)?.f;
+    if (!f) continue;
+    const k = tapado(p.nombre);
+    aromas.set(k, aromas.has(k) && aromas.get(k)?.id !== f.id ? null : f); // null: dos perfumes con ese nombre
+  }
+  const cruzar = cruzador(ofertas);
+  const listaMini = masRepetido(ofertas.filter((o) => o.ml < 50).map((o) => o.lista));
+  const vistos = new Map();
+  for (const p of productos) {
+    const previo = vistos.get(p.codigo);
+    if (previo) { if (previo.precio !== p.precio) previo.precio = null; continue; }
+    const ml = Number(p.nombre.match(/(\d{2,3})\s*ml/i)?.[1]) || null;
+    const guardado = enBase.get(p.codigo)?.p;
+    const t = deTabla.get(p.codigo);
+    const o = ofertas.find((x) => x.precio === p.precio && tapado(x.titulo).replace(/ MINI$/, '') === tapado(p.nombre));
+    const deTienda = guardado ? cruzar(enBase.get(p.codigo).f, ml) : null;
+    let lista = null;
+    if (t?.precio === p.precio) lista = t.precio_anterior;
+    else if (mismoCiclo && guardado && Number(guardado.precio) === p.precio) lista = guardado.precio_anterior;
+    else if (o) lista = o.lista;
+    else if (deTienda?.lista && deTienda.precio === p.precio) lista = deTienda.lista;
+    else if (ml && ml < 50) lista = listaMini;
+    const aroma = guardado ? null : aromas.get(tapado(p.nombre));
+    vistos.set(p.codigo, {
+      codigo: p.codigo,
+      ml,
+      precio: p.precio,
+      precio_anterior: Number(lista) > p.precio ? Number(lista) : null,
+      titulo: p.nombre.replace(/^\s*UNLOCK\s+/i, '').replace(/\s*\/?\s*\d+\s*ML\s*$/i, '').trim(),
+      pagina: p.pagina || undefined,
+      avisos: [],
+      origen: 'visor',
+      ...(aroma ? { sumarA: { id: aroma.id, nombre: aroma.nombre } } : {}),
+    });
+  }
+  return [...vistos.values()];
 }
 
 /** Lo leido de Bagués con sus tachados y la ficha de lo nuevo. */

@@ -129,6 +129,12 @@
       "origen": "bagues.com.ar Bellagio Eau de Parfum"
     }
   },
+  "bagues-cool-elixir-de-davidoff": {
+    "bagues": {
+      "url": "https://cdn.shopify.com/s/files/1/0621/1944/4614/files/Davos_2026_frasco_frente_montaje.png",
+      "origen": "bagues.com.ar Davos Eau de Parfum"
+    }
+  },
   "bagues-daisy-wild": {
     "bagues": {
       "url": "https://cdn.shopify.com/s/files/1/0621/1944/4614/files/Disenosintitulo_1.png",
@@ -139,6 +145,12 @@
     "bagues": {
       "url": "https://cdn.shopify.com/s/files/1/0621/1944/4614/files/Foto-Producto-08Ago2025-B_0002_Oxford.png",
       "origen": "bagues.com.ar Oxford Eau de Parfum"
+    }
+  },
+  "bagues-her-de-burberry": {
+    "bagues": {
+      "url": "https://cdn.shopify.com/s/files/1/0621/1944/4614/files/Cambridge_2026_frasco_frente_montaje.png",
+      "origen": "bagues.com.ar Cambridge Eau de Parfum"
     }
   },
   "bagues-irresistible": {
@@ -790,6 +802,13 @@
       "origen": "unlock.com.ar SC*ND*L INT*NSE FEM",
       "tratamiento": "estudio",
       "corte": 0.74
+    }
+  },
+  "unlock-tom-ford-black-orchid": {
+    "unlock": {
+      "archivo": "scripts/fotos/fuentes/unlock-tom-ford-black-orchid.png",
+      "origen": "Catálogo Unlock C13 (visor), página 15",
+      "tratamiento": "estudio"
     }
   },
   "unlock-tom-ford-oud-wood": {

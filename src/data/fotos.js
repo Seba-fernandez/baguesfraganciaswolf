@@ -55,8 +55,9 @@ export const FOTO_UNLOCK = new Set([
   "unlock-scandal-fem",
   "unlock-scandal-hom",
   "unlock-scandal-intense-fem",
+  "unlock-tom-ford-black-orchid",
   "unlock-tom-ford-oud-wood",
-  "unlock-ysl-hom"
+  "unlock-ysl-hom",
 ]);
 
 export const FOTO_BAGUES = new Set([
@@ -80,8 +81,10 @@ export const FOTO_BAGUES = new Set([
   "bagues-ck-be",
   "bagues-ck-one",
   "bagues-code",
+  "bagues-cool-elixir-de-davidoff",
   "bagues-daisy-wild",
   "bagues-gentleman-society",
+  "bagues-her-de-burberry",
   "bagues-irresistible",
   "bagues-jadore-lor",
   "bagues-kenzo-flower-elixir",
@@ -140,5 +143,5 @@ export const FOTO_BAGUES = new Set([
   "unlock-rabanne-fame",
   "unlock-rabanne-phantom",
   "unlock-sauvage-hom",
-  "unlock-ysl-hom"
+  "unlock-ysl-hom",
 ]);

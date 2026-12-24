@@ -4,7 +4,7 @@
 // aplica, que se aparta y que frena todo lo decide control.js, que es puro.
 import { leerArchivo, aplicarCiclo, traerPreparado, traerTabla, traerPdfDeDrive } from './servidor.js';
 import { codigoDeCiclo, ciclosSiguientes } from './leerVisor.js';
-import { prepararCiclo, leerBaguesOnline, unirBagues, ciclosParaHoy } from './preparar.js';
+import { prepararCiclo, leerBaguesOnline, leerUnlockOnline, unirBagues, ciclosParaHoy } from './preparar.js';
 import { ofertasDeShopify } from './cruce.js';
 import { controlarCiclo, deshacerCiclo } from './control.js';
 
@@ -40,21 +40,21 @@ export async function actualizarCatalogo({ archivos = [], filas, ajustes, alPaso
 
   alPaso('Buscando Unlock y las promos');
   const guardada = await traerTabla(cual);
-  // Lo que subis manda sobre la tabla guardada; de ella siguen valiendo fecha y tachados.
-  const tabla = guardada && subidos.unlock ? { ...guardada, unlock: [] } : guardada;
+  const ofertas = ofertasDeShopify(online?.unlock);
+  const unlockOnline = online?.productosUnlock?.length ? leerUnlockOnline(online.productosUnlock, { tabla: guardada, ofertas, filas, mismoCiclo: cual === cargado }) : null;
   const deDrive = async (linea) => {
     try { return await traerPdfDeDrive(cual, linea); } catch (e) { extra.push(`No pude leer el PDF de ${linea === 'unlock' ? 'Unlock' : 'Bagués'} de Drive: ${e.message}.`); return null; }
   };
-  const pdfUnlock = subidos.unlock || (tabla?.unlock.length ? null : await deDrive('unlock'));
+  const pdfUnlock = subidos.unlock || unlockOnline || guardada?.unlock.length ? null : await deDrive('unlock');
   // El PDF de Bagués pesa 35 MB: se baja solo al cambiar de ciclo (trae promos, cajas y tachados).
   const pdfBagues = subidos.bagues || (cual !== cargado ? await deDrive('bagues') : null);
 
   alPaso('Controlando los precios');
-  const listo = prepararCiclo({ ciclo: cual, productos: online?.productos || [], web: online?.web, tabla, unlockPdf: pdfUnlock?.leidos, filas, ajustes, hastaPdf: (subidos.unlock || subidos.bagues || pdfUnlock || pdfBagues)?.ciclo?.hasta });
+  const listo = prepararCiclo({ ciclo: cual, productos: online?.productos || [], web: online?.web, tabla: guardada, unlockSubido: subidos.unlock?.leidos, unlockOnline, unlockPdf: pdfUnlock?.leidos, filas, ajustes, hastaPdf: (subidos.unlock || subidos.bagues || pdfUnlock || pdfBagues)?.ciclo?.hasta });
   const visor = online ? leerBaguesOnline(online.productos, listo.listas, filas, online.web) : null;
   const leidos = { unlock: listo.unlock, bagues: unirBagues(visor, pdfBagues?.leidos) };
-  if (!leidos.unlock) extra.push('No encontré el PDF de Unlock de este ciclo: esos precios quedaron como estaban. Subilo acá o ponelo en tu carpeta de Drive y volvé a tocar el botón.');
-  const plan = controlarCiclo({ filas, leidos, ofertas: ofertasDeShopify(online?.unlock), promos: pdfBagues?.promos || null, ciclo: listo.ciclo, ajustes });
+  if (!leidos.unlock) extra.push('No pude leer Unlock de este ciclo: esos precios quedaron como estaban. Probá de nuevo más tarde o subí su PDF.');
+  const plan = controlarCiclo({ filas, leidos, ofertas, promos: pdfBagues?.promos || null, ciclo: listo.ciclo, ajustes });
   plan.avisos.push(...extra);
   const informe = { ciclo: listo.ciclo, alDia: plan.alDia, frenos: plan.frenos, resumen: plan.resumen, apartados: plan.apartados, avisos: plan.avisos, promos: plan.promosCiclo };
   if (plan.frenos.length || plan.alDia) return informe;

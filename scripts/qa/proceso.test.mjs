@@ -9,7 +9,7 @@ import { leerTabla } from '../../src/lib/ciclo/leerTabla.js';
 import { leerUnlock } from '../../src/lib/ciclo/leerUnlock.js';
 import { compararCiclo } from '../../src/lib/ciclo/comparar.js';
 import { leerCatalogoVisor, esCicloDelVisor } from '../../supabase/functions/tiendas/visor.js';
-import { prepararCiclo, typeDeFicha, cierreSiguiente, leerBaguesOnline } from '../../src/lib/ciclo/preparar.js';
+import { prepararCiclo, typeDeFicha, cierreSiguiente, leerBaguesOnline, leerUnlockOnline } from '../../src/lib/ciclo/preparar.js';
 import { nuevosParaAplicar } from '../../src/lib/ciclo/panel.js';
 import { idDelPdf, pedirPdf } from '../../supabase/functions/tiendas/drive.js';
 import { diferencias } from '../vigilancia/diferencias.mjs';
@@ -70,8 +70,8 @@ await ok('ciclo: "Ciclo 13/26" es C1326 y despues puede venir C1426 o C0127', ()
 await ok('visor: solo acepta un ciclo bien escrito y avisa si cambio de forma', async () => {
   for (const malo of ['../x', 'C13', 'C1326/..', 'C0026', '']) assert.equal(esCicloDelVisor(malo), false);
   await assert.rejects(() => leerCatalogoVisor('https://otro'), /inválido/);
-  assert.equal(await leerCatalogoVisor('C0127', async () => new Response('', { status: 404 })), null);
-  await assert.rejects(() => leerCatalogoVisor('C1326', async () => new Response('<html>')), /cambió de forma/);
+  assert.equal(await leerCatalogoVisor('C0127', 'bagues', async () => new Response('', { status: 404 })), null);
+  await assert.rejects(() => leerCatalogoVisor('C1326', 'unlock', async () => new Response('<html>')), /cambió de forma/);
 });
 
 await ok('planilla: bajarla y subirla sin tocar nada no cambia nada', () => {
@@ -139,18 +139,32 @@ await ok('sin ml en el PDF valen los de la base; un nuevo sin precio se puede de
   assert.equal(p.grupos.nuevos.length, 0);
 });
 
-await ok('alarma: compara Bagués por codigo y Unlock por nombre tapado y ml', () => {
-  const tienda = [
-    { title: '*LF*', variants: [{ title: '100ml', price: '39000.00', compare_at_price: '50000.00' }] },
-    { title: '*LF* MINI', variants: [{ title: '25ml', price: '20000.00', compare_at_price: '22000.00' }] },
+await ok('alarma: compara las dos lineas por codigo', () => {
+  const unlock = [{ codigo: '20280001', nombre: 'UNLOCK *LF* 100 ML', precio: 39000 }, { codigo: '20280002', nombre: 'UNLOCK *LF* 25 ML', precio: 20000 }, { codigo: '20280009', nombre: 'UNLOCK G*M* 100 ML', precio: 30000 }];
+  const d = diferencias(BASE, [VISOR, unlock]);
+  assert.deepEqual(d.precios.map((x) => [x.codigo, x.tienda, x.proveedora]), [['20280001', 40000, 39000], ['10280001', 24000, 20000]]);
+  assert.deepEqual(d.nuevos.map((x) => x.codigo), ['10280003', '20280009']);
+  assert.deepEqual(diferencias(BASE, [null, null]).precios, []);
+});
+await ok('Unlock online: tachados, y un tamaño nuevo reconocido por su nombre tapado', () => {
+  const online = [
+    { codigo: '20280001', nombre: 'UNLOCK *LF* 100 ML', precio: 39000, pagina: 2 },
+    { codigo: '20280002', nombre: 'UNLOCK *LF* / 25 ml', precio: 19000, pagina: 5 },
+    { codigo: '20280003', nombre: 'UNLOCK *LF* / 60 ml', precio: 30000, pagina: 6 },
+    { codigo: '20280004', nombre: 'UNLOCK G*M* 90 ML', precio: 31000, pagina: 7 },
   ];
-  const d = diferencias(BASE, VISOR, tienda);
-  assert.deepEqual(d.precios.map((x) => [x.codigo, x.tienda, x.proveedora]), [['10280001', 24000, 20000], ['20280001', 40000, 39000]]);
-  assert.deepEqual(d.nuevos.map((x) => x.codigo), ['10280003']);
-  assert.deepEqual(diferencias(BASE, null, []).precios, []);
-  // Confirmado en el catalogo: no avisa. Si la tienda tiene otro precio, si.
-  assert.deepEqual(diferencias(BASE, null, tienda, { 20280001: 40000 }).precios, []);
-  assert.equal(diferencias(BASE, null, tienda, { 20280001: 41000 }).precios.length, 1);
+  const ofertas = [{ titulo: '*LF*', ml: 100, precio: 39000, lista: 60000 }, { titulo: 'OTR* MINI', ml: 25, precio: 19000, lista: 24000 }];
+  const r = leerUnlockOnline(online, { ofertas, filas: BASE });
+  assert.deepEqual(r.map((p) => [p.ml, p.precio, p.precio_anterior]), [[100, 39000, 60000], [25, 19000, 24000], [60, 30000, null], [90, 31000, null]]);
+  // El tachado que ya tenia la tienda vale solo si es el mismo ciclo.
+  const igual = [{ codigo: '20280001', nombre: 'UNLOCK *LF* 100 ML', precio: 40000 }];
+  assert.equal(leerUnlockOnline(igual, { filas: BASE })[0].precio_anterior, null);
+  assert.equal(leerUnlockOnline(igual, { filas: BASE, mismoCiclo: true })[0].precio_anterior, 50000);
+  const c = compararCiclo(BASE, { unlock: r, bagues: null });
+  const { lista, faltan } = nuevosParaAplicar(c.grupos.nuevos, {});
+  assert.deepEqual([lista.length, lista[0].codigo, lista[0].sumar_a, lista[0].nombre_proveedor], [1, '20280003', 'a', 'Alfa']);
+  assert.deepEqual(faltan.map((x) => x.codigo), ['20280004']);
+  assert.equal(r[3].titulo, 'G*M*');
 });
 
 const WEB = [
@@ -173,7 +187,8 @@ await ok('automatico: la tabla del ciclo manda sobre la web, y el ciclo ya carga
   const tabla = leerTabla('# ciclo=Ciclo 10/26\n# hasta=2026-10-16\ncodigo,precio,precio_anterior\n10280001,20000,31000\n20280001,40000,50000');
   const p = prepararCiclo({ ciclo: 'C1026', productos: VISOR, web: WEB, tabla, filas: BASE, ajustes: { ciclo_nombre: 'Ciclo 9/26', ciclo_hasta: '2026-09-18' } });
   assert.equal(p.listas[20000], '31000');
-  assert.deepEqual([p.ciclo.hasta, p.deDonde], ['2026-10-16', 'tabla']);
+  assert.equal(p.ciclo.hasta, '2026-10-16');
+  assert.equal(p.unlock.length, 1);
   const cargado = [{ ...BASE[0], presentaciones: [{ ml: 50, linea: 'bagues', codigo: '10280001', precio: 20000, precio_anterior: null, activo: true }] }];
   const q = prepararCiclo({ ciclo: 'C1026', productos: VISOR, web: WEB, filas: cargado, ajustes: { ciclo_nombre: 'Ciclo 10/26', ciclo_hasta: '2026-10-16' } });
   assert.equal(q.listas[20000], undefined);

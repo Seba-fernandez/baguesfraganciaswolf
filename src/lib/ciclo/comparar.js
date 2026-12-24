@@ -157,11 +157,13 @@ export function compararCiclo(filas, leidos, opciones = {}) {
           destino = candidatos[0]?.f || null;
         }
         // Unlock tapa letras con estrellas: el nombre no se usa, solo se sugiere a que perfume se parece.
+        // El catalogo online de Unlock dice de que perfume es (leerUnlockOnline).
+        if (p.sumarA) destino = filas.find((f) => f.id === p.sumarA.id) || null;
         const sugeridos = linea === 'unlock' ? sugerirPerfume(p.titulo, filas) : [];
         const nuevo = { linea, codigo, leido: p, sumarA: destino ? { id: destino.id, nombre: destino.nombre } : null, sugeridos };
         grupos.nuevos.push(nuevo);
         if (p.revisar) grupos.revisar.push({ linea, codigo, nombre: p.titulo || codigo, ml: p.ml, motivo: p.revisar, precio: p.precio, lista: p.precio_anterior ?? null });
-        if (linea === 'unlock' || !p.type) {
+        if (!destino && (linea === 'unlock' || !p.type)) {
           alertas.push(`Código nuevo ${codigo} (${p.titulo || p.caja || 'sin nombre legible'}): elegí a qué perfume corresponde antes de aplicar.`);
         }
         continue;
@@ -179,7 +181,7 @@ export function compararCiclo(filas, leidos, opciones = {}) {
       const anterior = p.conservarAnterior ? guardado : (p.precio_anterior ?? null);
       // Un precio solo, igual o mayor que el tachado que tenia: huele a que se leyo el de LISTA como si
       // fuera el del ciclo (asi quedaron 6 minis a precio de lista en el 12/26). No se aplica sin mirarlo.
-      const pareceLista = !p.revisar && !p.confirmado && !p.promo && p.precio_anterior == null && Number(pres.precio_anterior) > 0 && p.precio >= Number(pres.precio_anterior) && p.precio !== Number(pres.precio);
+      const pareceLista = !p.revisar && !p.confirmado && !p.promo && p.origen !== 'visor' && p.precio_anterior == null && Number(pres.precio_anterior) > 0 && p.precio >= Number(pres.precio_anterior) && p.precio !== Number(pres.precio);
       if (pareceLista) {
         grupos.revisar.push({ ...base, motivo: `vino un solo precio (${pesos(p.precio)}) y es igual o mayor que el tachado de antes: fijate que no sea el de lista${p.pagina ? `, página ${p.pagina}` : ''}`, precio: p.precio, lista: anterior });
       }

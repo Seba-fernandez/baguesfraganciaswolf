@@ -17,7 +17,8 @@
 //   GET ?accion=visor&ciclo=C1326 -> { productos: [{ codigo, nombre, precio, pagina }] }
 //   GET ?accion=preparar&ciclos=C1326,C0127,C1226 -> el primero que este publicado:
 //       { ciclo, productos, web: [{ titulo, precio, lista, descripcion }],
-//         unlock: products.json recortado }
+//         unlock: products.json recortado,
+//         productosUnlock: lo del catalogo online de Unlock, o null }
 //   GET ?accion=pdf&ciclo=C1326&linea=unlock -> el PDF, o 204 si no esta en la carpeta de Drive
 //
 // Se despliega con el conector de Supabase (deploy_edge_function, verify_jwt).
@@ -158,10 +159,15 @@ Deno.serve(async (req) => {
         const productos = await leerCatalogoVisor(ciclo);
         if (!productos?.length) continue;
         // Sin la web se carga igual: solo faltan nombres nuevos y tachados.
-        const [web, unlock] = await Promise.all(['bagues', 'unlock'].map((l) => productosDe(l).catch(() => [])));
+        const [web, unlock, productosUnlock] = await Promise.all([
+          productosDe('bagues').catch(() => []),
+          productosDe('unlock').catch(() => []),
+          leerCatalogoVisor(ciclo, 'unlock').catch(() => null),
+        ]);
         return json({
           ciclo,
           productos,
+          productosUnlock,
           unlock: unlock.flatMap((p) => (p.variants || []).map((v: any) => ({
             title: p.title, variants: [{ title: v.title, price: v.price, compare_at_price: v.compare_at_price }],
           }))),

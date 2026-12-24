@@ -1,18 +1,9 @@
-// diferencias.mjs — que precios de la tienda no coinciden con los de las
-// proveedoras. Pura: la usa precios.mjs y se prueba en scripts/qa/proceso.test.mjs.
-//   Bagués  por CODIGO, contra el visor del ciclo (exacto).
-//   Unlock  su tienda no publica el codigo y tapa letras con "*" ("CHL*E"): se
-//           empareja por nombre tapado y ml. Lo que no empareja con UNO solo, no se informa.
-import { leerVisor } from '../../src/lib/ciclo/leerVisor.js';
-import { cruzador, ofertasDeShopify } from '../../src/lib/ciclo/cruce.js';
+// diferencias.mjs — que precios de la tienda no coinciden con los catalogos
+// online de las proveedoras, por CODIGO. Pura: la usa precios.mjs y se prueba en
+// scripts/qa/proceso.test.mjs.
 
-// Precios que Sebas miro en el catalogo y que la web de Unlock muestra distinto: manda
-// el catalogo. Valen solo para ese ciclo y mientras la tienda tenga ese mismo precio.
-export const CONFIRMADOS = {
-  C1326: { 20281031: 29199, 20282016: 42999 },
-};
-
-export function diferencias(filas, visor, tiendaUnlock, confirmados = {}) {
+/** `catalogos`: las listas de leerCatalogoVisor() (las que no se pudieron leer, null). */
+export function diferencias(filas, catalogos) {
   const activos = [];
   const todos = new Set();
   for (const f of filas) for (const p of f.presentaciones || []) {
@@ -20,24 +11,10 @@ export function diferencias(filas, visor, tiendaUnlock, confirmados = {}) {
     todos.add(String(p.codigo));
     if (f.activo !== false && p.activo !== false) activos.push({ f, p, codigo: String(p.codigo) });
   }
-  const precios = [];
-  const anotar = (x, proveedora) => {
-    if (Number(x.p.precio) !== proveedora && confirmados[x.codigo] !== Number(x.p.precio)) precios.push({ codigo: x.codigo, nombre: x.f.nombre, ml: x.p.ml, tienda: Number(x.p.precio), proveedora });
-  };
-
-  const bagues = visor ? leerVisor(visor) : [];
-  const porCodigo = new Map(bagues.map((p) => [p.codigo, p]));
-  for (const x of activos) {
-    const p = porCodigo.get(x.codigo);
-    if (p?.precio) anotar(x, p.precio);
-  }
-
-  const cruzar = cruzador(ofertasDeShopify(tiendaUnlock));
-  for (const x of activos.filter((a) => a.codigo.startsWith('2028'))) {
-    const s = cruzar(x.f, x.p.ml);
-    if (s) anotar(x, s.precio);
-  }
-
-  const nuevos = bagues.filter((p) => !todos.has(p.codigo)).map((p) => ({ codigo: p.codigo, nombre: p.titulo, precio: p.precio }));
+  const publicados = new Map(catalogos.flatMap((c) => c || []).map((p) => [p.codigo, p]));
+  const precios = activos
+    .filter((x) => publicados.get(x.codigo)?.precio && publicados.get(x.codigo).precio !== Number(x.p.precio))
+    .map((x) => ({ codigo: x.codigo, nombre: x.f.nombre, ml: x.p.ml, tienda: Number(x.p.precio), proveedora: publicados.get(x.codigo).precio }));
+  const nuevos = [...publicados.values()].filter((p) => !todos.has(p.codigo)).map((p) => ({ codigo: p.codigo, nombre: p.nombre, precio: p.precio }));
   return { precios, nuevos };
 }

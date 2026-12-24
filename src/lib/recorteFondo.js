@@ -10,7 +10,7 @@
 // ('wasm-unsafe-eval'); la de la tienda no.
 import * as ort from 'onnxruntime-web/wasm';
 import { LADO_MODELO, tamanoTrabajo, yaSinFondo, entradaModelo, normalizarSalida, curvaAlfa, limpiarManchas } from './recorte.js';
-import { fotoEnPared } from './ciclo/fotoPared.js';
+import { fotoEnPared } from './ciclo/aplicar/fotoPared.js';
 
 const MODELO = '/modelos/u2netp.onnx';
 let sesion = null;

@@ -1,6 +1,6 @@
 # ciclo=Ciclo 13/26
 # hasta=2027-01-08
-linea,codigo,titulo,ml,precio,precio_anterior,estado,pagina
+linea,codigo,titulo,ml,precio,precio_anterior,estado,pagina,otro_precio
 unlock,20282030,"V",100,36299,55799,leido,1
 unlock,20281031,"2A2 VAP PARTY",80,29199,44899,confirmado,2
 unlock,20281092,"",100,37999,58499,leido,2
@@ -16,7 +16,7 @@ unlock,20281048,"HARRARA FAR WOMEN",95,33699,51799,leido,5
 unlock,20281029,"IDILE",75,30499,46999,leido,5
 unlock,20281050,"KANZO AMAAR",75,34999,53899,leido,5
 unlock,20281076,"KANZO FLAWAR",55,30099,46299,leido,5
-unlock,20282051,"PARADASE GARDAN",60,34699,46299,leido,6
+unlock,20282051,"PARADASE GARDAN",60,34699,46299,leido,10,29999
 unlock,20281036,"NMALLAON",75,27399,42199,leido,6
 unlock,20281052,"AY FEM",100,33699,51799,leido,6
 unlock,20281046,"MASCHINA",100,39099,60199,leido,6

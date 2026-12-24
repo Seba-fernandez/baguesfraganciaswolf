@@ -3,7 +3,7 @@
 // Solo datos inventados: el repo es publico.
 //   node scripts/qa/control.test.mjs
 import assert from 'node:assert/strict';
-import { controlarCiclo, deshacerCiclo } from '../../src/lib/ciclo/decidir/control.js';
+import { controlarCiclo, deshacerCiclo, resolverPendientes } from '../../src/lib/ciclo/decidir/control.js';
 import { ciclosParaHoy, unirBagues } from '../../src/lib/ciclo/decidir/preparar.js';
 import { leerTabla } from '../../src/lib/ciclo/leer/leerTabla.js';
 
@@ -32,7 +32,7 @@ const tienda = (titulo, ml, precio) => ({ titulo, ml, precio, lista: null });
 
 ok('un catalogo sano entra entero, sin apartar nada', () => {
   const r = correr();
-  assert.deepEqual([r.frenos, r.apartados], [[], []]);
+  assert.deepEqual([r.frenos, r.pendientes], [[], []]);
   assert.equal(r.resumen.precios, 60);
   assert.deepEqual(r.ciclo, CICLO);
 });
@@ -40,27 +40,27 @@ ok('volver a correrlo con la tienda al dia no cambia nada', () => {
   const r = controlarCiclo({ filas: BASE, leidos: { unlock: null, bagues: BASE.map((f) => ({ ...f.presentaciones[2], origen: 'visor' })) }, ciclo: { nombre: AJUSTES.ciclo_nombre, hasta: AJUSTES.ciclo_hasta }, ajustes: AJUSTES });
   assert.equal(r.alDia, true);
 });
-ok('un precio ilegible queda como estaba y se informa; con segunda fuente, se completa', () => {
+ok('un precio ilegible queda como estaba y se consulta; la segunda fuente es una opcion', () => {
   const leidos = { unlock: con(unlock(), '20280003', { precio: null }), bagues: bagues() };
   const r = correr({ leidos });
   assert.equal(r.frenos.length, 0);
   assert.equal(r.operaciones.some((o) => o.codigo === '20280003'), false);
-  assert.deepEqual(r.apartados.map((x) => x.codigo), ['20280003']);
+  assert.deepEqual(r.pendientes.map((x) => x.codigo), ['20280003']);
   const r2 = correr({ leidos, ofertas: [tienda('AR*MA DD', 100, 37500)] });
-  assert.equal(r2.operaciones.find((o) => o.codigo === '20280003').precio, 37500);
-  assert.equal(r2.apartados.length, 0);
+  assert.equal(r2.operaciones.some((o) => o.codigo === '20280003'), false);
+  assert.deepEqual(r2.pendientes[0].opciones, [{ precio: 37500, lista: null, de: 'la web de Unlock' }]);
 });
 ok('el precio de lista leido como precio no entra, salvo que la otra fuente lo confirme', () => {
   const leidos = { unlock: con(unlock(), '20280104', { precio: 24000, precio_anterior: null }), bagues: null };
   const r = correr({ leidos });
   assert.equal(r.operaciones.some((o) => o.codigo === '20280104'), false);
-  assert.equal(r.apartados[0].codigo, '20280104');
-  assert.equal(correr({ leidos, ofertas: [tienda('AR*MA EE MINI', 25, 19000)] }).apartados.length, 1);
-  assert.equal(correr({ leidos, ofertas: [tienda('AR*MA EE MINI', 25, 24000)] }).apartados.length, 0);
+  assert.equal(r.pendientes[0].codigo, '20280104');
+  assert.equal(correr({ leidos, ofertas: [tienda('AR*MA EE MINI', 25, 19000)] }).pendientes.length, 1);
+  assert.equal(correr({ leidos, ofertas: [tienda('AR*MA EE MINI', 25, 24000)] }).pendientes.length, 0);
 });
 ok('un salto raro se aparta; muchos frenan todo', () => {
   const r = correr({ leidos: { unlock: null, bagues: con(bagues(), '10280002', { precio: 12000 }) } });
-  assert.deepEqual(r.apartados.map((x) => x.codigo), ['10280002']);
+  assert.deepEqual(r.pendientes.map((x) => x.codigo), ['10280002']);
   const muchos = bagues().map((p, i) => (i < 6 ? { ...p, precio: 12000 } : p));
   assert.ok(correr({ leidos: { unlock: null, bagues: muchos } }).frenos.length);
 });
@@ -68,7 +68,7 @@ ok('uno pausado hace mucho vuelve con el precio de su bloque; con uno raro, no',
   const filas = structuredClone(BASE);
   Object.assign(filas[2].presentaciones[2], { precio: 11000, activo: false });
   assert.equal(correr({ filas, leidos: { unlock: null, bagues: bagues() } }).resumen.vuelven, 1);
-  assert.equal(correr({ filas, leidos: { unlock: null, bagues: con(bagues(), '10280002', { precio: 41000 }) } }).apartados.length, 1);
+  assert.equal(correr({ filas, leidos: { unlock: null, bagues: con(bagues(), '10280002', { precio: 41000 }) } }).pendientes.length, 1);
 });
 ok('frena: otro archivo, catalogo incompleto, ciclo viejo o formato cambiado', () => {
   assert.ok(correr({ leidos: { unlock: null, bagues: [] } }).frenos.length);
@@ -88,7 +88,7 @@ ok('un precio imposible en la tienda se corrige, o se pausa si no hay con que', 
 ok('lo nuevo entra si se sabe que es; si no, queda afuera y no traba', () => {
   const r = correr({ leidos: { bagues: [...bagues(), { codigo: '10289001', ml: 50, precio: 15000, type: 'Gama de Marca', caja: 'Lugar', genero: 'femenino', origen: 'visor' }], unlock: [...unlock(), { codigo: '20289001', ml: 95, precio: 32000, titulo: 'AXA' }] } });
   assert.deepEqual(r.nuevos.map((x) => x.codigo), ['10289001']);
-  assert.deepEqual(r.apartados.map((x) => x.codigo), ['20289001']);
+  assert.deepEqual(r.pendientes.map((x) => x.codigo), ['20289001']);
 });
 
 const regla = (codigos, precio = 30000) => ({ tipo: '2x1', titulo: '2x1 FIESTA', detalle: '', precio_par: precio, precio_unidad: precio / 2, desde: 2, hasta: 9, codigos });
@@ -174,10 +174,53 @@ ok('simulacro: 3.000 catalogos rotos al azar, ningun precio malo llega a la tien
   assert.ok(frenados > 0 && frenados < 1500, `frenados ${frenados}`);
 });
 
+ok('el catalogo se contradice: no entra ninguno de los dos y se consultan', () => {
+  const r = correr({ leidos: { unlock: con(unlock(), '20280005', { origen: 'visor', pagina: 9, duda: { precio: 33000, de: 'la página del catálogo' } }), bagues: null }, codigoCiclo: 'C1026' });
+  assert.equal(r.operaciones.some((o) => o.codigo === '20280005'), false);
+  assert.deepEqual(r.pendientes[0].opciones.map((o) => o.precio), [38000, 33000]);
+  assert.equal(r.pendientes[0].link, 'https://catalogo.bagues.net/Unlock-C1026/page/9');
+});
+ok('tachado dudoso: el precio entra igual y el tachado se consulta una vez por grupo', () => {
+  const r = correr({ leidos: { unlock: null, bagues: bagues() }, tachadosDudosos: { 25000: '29000' } });
+  assert.equal(r.resumen.precios, 20);
+  assert.equal(r.pendientes.length, 1);
+  assert.equal(r.pendientes[0].codigos.length, 20);
+  const p = resolverPendientes(r.pendientes, { 'tachado-25000': { lista: 31000 } }, BASE);
+  assert.deepEqual([p.operaciones.length, p.operaciones[0].precio, p.operaciones[0].precio_anterior, p.errores.length], [20, 25000, 31000, 0]);
+  assert.equal(resolverPendientes(r.pendientes, { 'tachado-25000': { lista: 24000 } }, BASE).errores.length, 1);
+});
+ok('decidir: precio (y despausar), sumar un nuevo, crearlo, y lo no decidido no se toca', () => {
+  const filas = structuredClone(BASE);
+  filas[0].presentaciones[0].activo = false;
+  const pend = [
+    { id: '20280000', tipo: 'precio', codigo: '20280000', nombre: 'A' },
+    { id: '20289001', tipo: 'nuevo', codigo: '20289001', linea: 'unlock', nombre: 'X', leido: { ml: 95, precio: 32000, precio_anterior: 49000 } },
+    { id: '20289002', tipo: 'nuevo', codigo: '20289002', linea: 'unlock', nombre: 'Y', leido: { ml: 25, precio: 19000 } },
+    { id: '20280007', tipo: 'precio', codigo: '20280007', nombre: 'H' },
+  ];
+  const r = resolverPendientes(pend, { 20280000: { precio: 39000, lista: 51000 }, 20289001: { sumarA: 'p3' }, 20289002: { crear: { nombre: 'Gama', genero: 'unisex' } } }, filas);
+  assert.deepEqual(r.errores, []);
+  assert.deepEqual(r.operaciones, [{ tipo: 'precio', codigo: '20280000', precio: 39000, precio_anterior: 51000 }, { tipo: 'activar', codigo: '20280000' }]);
+  assert.deepEqual(r.nuevos.map((n) => [n.codigo, n.sumar_a || n.aroma.nombre, n.precio_anterior]), [['20289001', 'p3', 49000], ['20289002', 'Gama', null]]);
+  assert.equal(resolverPendientes(pend, { 20280000: { precio: 1919921299 } }, filas).errores.length, 1);
+  assert.equal(resolverPendientes(pend, { 20289002: { crear: { nombre: '', genero: 'unisex' } } }, filas).errores.length, 1);
+});
+
+ok('lo ya decidido no se vuelve a preguntar, y "no lo vendo" se respeta aunque despues se reconozca', () => {
+  const nuevo = { codigo: '20289001', ml: 95, precio: 32000, precio_anterior: null, titulo: 'AXA', origen: 'visor' };
+  const leidos = { bagues: null, unlock: [...con(unlock(), '20280003', { precio: null }), nuevo] };
+  const r = correr({ leidos });
+  assert.equal(r.pendientes.length, 2);
+  const decididas = r.pendientes.map((x) => ({ clave: x.clave, codigo: x.codigo, noVender: x.tipo === 'nuevo' }));
+  assert.equal(correr({ leidos, decididas }).pendientes.length, 0);
+  const reconocido = { bagues: null, unlock: [...unlock(), { ...nuevo, sumarA: { id: 'p1', nombre: 'x' } }] };
+  assert.equal(correr({ leidos: reconocido }).nuevos.length, 1);
+  assert.equal(correr({ leidos: reconocido, decididas }).nuevos.length, 0);
+});
 ok('la tabla: "confirmado" no se vuelve a dudar', () => {
   const t = leerTabla('codigo,ml,precio,precio_anterior,estado\n20280100,25,24000,,confirmado');
   const leidos = { unlock: [...unlock().filter((p) => p.codigo !== '20280100'), ...t.unlock], bagues: null };
-  assert.equal(correr({ leidos }).apartados.length, 0);
+  assert.equal(correr({ leidos }).pendientes.length, 0);
 });
 
 console.log(`\n${n} pruebas del control, todas pasan.`);

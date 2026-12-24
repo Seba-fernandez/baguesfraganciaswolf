@@ -7,6 +7,7 @@
 //
 // Formato (CSV con coma, punto y coma o tab; la primera fila son los titulos):
 //   linea,codigo,titulo,ml,precio,precio_anterior,estado,pagina
+//   (opcional) otro_precio: si el catalogo se contradice, el otro valor. Se le pregunta a Sebas.
 //   # ciclo=Ciclo 11/26        (opcional, antes de la fila de titulos)
 //   # hasta=2026-11-13         (opcional; tambien 13/11/2026, como lo reescribe Excel)
 // Nombres que tambien se aceptan: nombre_visor/nombre (titulo), precio_ciclo
@@ -36,6 +37,7 @@ const ALIAS = {
   estado: ['estado'],
   pagina: ['pagina'],
   activo: ['activo', 'disponible'],
+  otro: ['otro_precio'],
 };
 
 /** Parte una linea de CSV respetando comillas. */
@@ -138,6 +140,8 @@ export function leerTabla(texto) {
       origen: 'tabla',
     };
     if (estado === 'confirmado') item.confirmado = true;
+    // El catalogo se contradice (la pagina dice una cosa y sus datos otra): lo decide Sebas.
+    if (entero(dato(f, 'otro'))) item.duda = { precio: entero(dato(f, 'otro')), de: 'la página impresa' };
     if (estado === 'inferido') {
       item.revisar = 'el precio de lista no se vio en la imagen: se dedujo del grupo. Confirmalo antes de aplicar.';
       item.avisos.push('lista inferida');

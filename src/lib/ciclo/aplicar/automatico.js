@@ -1,19 +1,19 @@
-// automatico.js — "Actualizar catálogo": lee, controla y aplica sin preguntar.
+// automatico.js — "Actualizar catálogo": lee, aplica lo seguro y trae las dudas.
 //
 // Este archivo solo busca y manda (importa servidor.js: es del panel). Que se
-// aplica, que se aparta y que frena todo lo decide control.js, que es puro.
-import { leerArchivo, aplicarCiclo, traerPreparado, traerTabla, traerPdfDeDrive } from './servidor.js';
+// aplica, que se consulta y que frena todo lo decide control.js, que es puro.
+import { leerArchivo, aplicarCiclo, traerPreparado, traerTabla, traerPdfDeDrive, traerDecididas, anotarDecididas } from './servidor.js';
 import { codigoDeCiclo, ciclosSiguientes } from '../leer/leerVisor.js';
 import { prepararCiclo, leerBaguesOnline, leerUnlockOnline, unirBagues, ciclosParaHoy } from '../decidir/preparar.js';
 import { ofertasDeShopify } from '../leer/cruce.js';
-import { controlarCiclo, deshacerCiclo } from '../decidir/control.js';
+import { controlarCiclo, deshacerCiclo, resolverPendientes } from '../decidir/control.js';
 
 const HOY = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Cordoba' });
 
 /**
  * `archivos`: los que subio Sebas ([] = todo del catalogo online).
  * `alPaso(texto)`: para la pantalla.
- * Devuelve { frenos, alDia, ciclo, resumen, apartados, avisos, deshacer } y no
+ * Devuelve { frenos, alDia, ciclo, resumen, pendientes, detalle, avisos, deshacer } y no
  * toca la base si hay frenos o si no hay nada que cambiar.
  */
 export async function actualizarCatalogo({ archivos = [], filas, ajustes, alPaso = () => {} }) {
@@ -50,20 +50,21 @@ export async function actualizarCatalogo({ archivos = [], filas, ajustes, alPaso
   const pdfBagues = subidos.bagues || (cual !== cargado ? await deDrive('bagues') : null);
 
   alPaso('Controlando los precios');
+  const decididas = await traerDecididas();
   const listo = prepararCiclo({ ciclo: cual, productos: online?.productos || [], web: online?.web, tabla: guardada, unlockSubido: subidos.unlock?.leidos, unlockOnline, unlockPdf: pdfUnlock?.leidos, filas, ajustes, hastaPdf: (subidos.unlock || subidos.bagues || pdfUnlock || pdfBagues)?.ciclo?.hasta });
   const visor = online ? leerBaguesOnline(online.productos, listo.listas, filas, online.web) : null;
   const leidos = { unlock: listo.unlock, bagues: unirBagues(visor, pdfBagues?.leidos) };
   if (!leidos.unlock) extra.push('No pude leer Unlock de este ciclo: esos precios quedaron como estaban. Probá de nuevo más tarde o subí su PDF.');
-  const plan = controlarCiclo({ filas, leidos, ofertas, promos: pdfBagues?.promos || null, ciclo: listo.ciclo, ajustes });
+  const plan = controlarCiclo({ filas, leidos, ofertas, promos: pdfBagues?.promos || null, ciclo: listo.ciclo, ajustes, codigoCiclo: cual, decididas, tachadosDudosos: listo.listasDeLaWeb && !pdfBagues ? listo.listas : {} });
   plan.avisos.push(...extra);
-  const informe = { ciclo: listo.ciclo, alDia: plan.alDia, frenos: plan.frenos, resumen: plan.resumen, apartados: plan.apartados, avisos: plan.avisos, promos: plan.promosCiclo };
+  const informe = { ciclo: listo.ciclo, alDia: plan.alDia, frenos: plan.frenos, resumen: plan.resumen, pendientes: plan.pendientes, detalle: plan.detalle, avisos: plan.avisos, promos: plan.promosCiclo };
   if (plan.frenos.length || plan.alDia) return informe;
 
   alPaso('Subiendo los cambios a la tienda');
   await aplicarCiclo({
     archivos: [...Object.values(subidos).map((a) => ({ nombre: a.nombre, linea: a.linea, paginas: a.paginas, tamano: a.tamano })), ...(online ? [{ nombre: `Catálogo online ${cual}`, linea: 'bagues' }] : [])],
     lectura: leidos,
-    propuesta: { automatico: true, resumen: plan.resumen, apartados: plan.apartados, avisos: plan.avisos },
+    propuesta: { automatico: true, resumen: plan.resumen, pendientes: plan.pendientes, avisos: plan.avisos },
     ...plan,
   });
   return { ...informe, deshacer: deshacerCiclo(plan, filas, ajustes) };
@@ -71,3 +72,13 @@ export async function actualizarCatalogo({ archivos = [], filas, ajustes, alPaso
 
 /** Vuelve atras la ultima carga con lo que dejo `actualizarCatalogo` en `deshacer`. */
 export const deshacerCatalogo = (deshacer) => aplicarCiclo({ archivos: [], lectura: {}, propuesta: { deshacer: true }, ...deshacer });
+
+/** Guarda lo que Sebas decidio en la bandeja de dudas (una sola llamada: todo o nada). */
+export async function guardarDecisiones(pendientes, decisiones, filas) {
+  const plan = resolverPendientes(pendientes, decisiones, filas);
+  if (plan.errores.length) throw new Error(plan.errores[0]);
+  const decididas = pendientes.filter((x) => decisiones[x.id]).map((x) => ({ clave: x.clave, codigo: x.codigo, noVender: x.tipo === 'nuevo' && Boolean(decisiones[x.id].dejar) }));
+  if (plan.operaciones.length + plan.nuevos.length) {
+    await aplicarCiclo({ archivos: [], lectura: {}, propuesta: { decididas }, operaciones: plan.operaciones, nuevos: plan.nuevos });
+  } else if (decididas.length) await anotarDecididas(decididas);
+}

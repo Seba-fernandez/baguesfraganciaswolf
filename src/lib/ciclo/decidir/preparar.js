@@ -102,6 +102,8 @@ export function prepararCiclo({ ciclo, productos, web = [], tabla = null, unlock
   return {
     ciclo: { nombre: `Ciclo ${Number(ciclo.slice(1, 3))}/${ciclo.slice(3)}`, hasta },
     listas: tachadosDe(productos, { tabla, web, filas, mismoCiclo }),
+    // Sin tabla y en un ciclo nuevo, los tachados salen de la web: puede no ser el del catalogo.
+    listasDeLaWeb: !tabla?.bagues?.length && !mismoCiclo,
     unlock: unlock || null,
   };
 }
@@ -153,6 +155,9 @@ export function leerUnlockOnline(productos, { tabla = null, ofertas = [], filas 
       pagina: p.pagina || undefined,
       avisos: [],
       origen: 'visor',
+      ...(t?.duda && t.precio === p.precio ? { duda: t.duda } : {}),
+      // Nadie supo decir el tachado (distinto de saber que no lleva).
+      ...(!(t?.precio === p.precio) && !(mismoCiclo && guardado) && !o && !deTienda && !lista ? { sinTachado: true } : {}),
       ...(aroma ? { sumarA: { id: aroma.id, nombre: aroma.nombre } } : {}),
     });
   }

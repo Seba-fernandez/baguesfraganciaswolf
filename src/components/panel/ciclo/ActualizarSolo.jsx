@@ -1,12 +1,16 @@
 import { useState } from 'react';
-import { actualizarCatalogo, deshacerCatalogo } from '../../../lib/ciclo/aplicar/automatico.js';
+import { actualizarCatalogo, deshacerCatalogo, guardarDecisiones } from '../../../lib/ciclo/aplicar/automatico.js';
 import { pesos } from '../../../lib/format';
 import s from '../panel.module.css';
+import Dudas from './Dudas';
 import c from './Ciclo.module.css';
+import d from './Dudas.module.css';
 
 const plural = (n, uno, varios) => (n === 1 ? uno : varios);
 
-/** Un toque: lee el catalogo, controla, sube y cuenta que hizo. No pregunta nada. */
+const GRUPOS = [['bajan', 'Bajaron'], ['suben', 'Subieron'], ['nuevos', 'Nuevos'], ['vuelven', 'Volvieron al ciclo'], ['salen', 'Salieron del ciclo']];
+
+/** Un toque: lee el catalogo, sube lo seguro y trae las dudas para decidir. */
 export default function ActualizarSolo({ products, settings, alTerminar }) {
   const [paso, setPaso] = useState(null); // texto mientras trabaja
   const [r, setR] = useState(null);
@@ -34,10 +38,20 @@ export default function ActualizarSolo({ products, settings, alTerminar }) {
     await alTerminar();
   });
 
+  const decidir = (listas, valores) => correr(async () => {
+    setPaso('Guardando');
+    await guardarDecisiones(listas, Object.fromEntries(listas.map((x) => [x.id, valores[x.id]])), products);
+    const hechas = new Set(listas.map((x) => x.id));
+    // Con decisiones guardadas encima, "deshacer" ya no volveria a un estado que haya existido.
+    setR((a) => ({ ...a, deshacer: null, decididas: (a.decididas || 0) + listas.length, actualizado: Boolean(a.actualizado || a.deshacer), pendientes: a.pendientes.filter((x) => !hechas.has(x.id)) }));
+    await alTerminar();
+  });
+  const bien = r && !r.frenos.length;
+
   return (
     <section className={c.paso} aria-labelledby="actualizar">
       <h3 id="actualizar" className={c.pasoTitulo}>Actualizar catálogo</h3>
-      <p className={c.ayuda}>Leo el catálogo vigente, controlo los precios y actualizo la tienda. Lo que no se lea bien queda como está y te lo cuento al final.</p>
+      <p className={c.ayuda}>Lo que está claro se actualiza solo. Lo que tenga dudas te lo muestro para que decidas.</p>
       <button type="button" className={`${s.btn} ${s.btnPrimary}`} disabled={Boolean(paso) || !products.length} onClick={() => actualizar()}>
         {paso ? 'Trabajando…' : 'Actualizar desde el catálogo online'}
       </button>
@@ -58,35 +72,46 @@ export default function ActualizarSolo({ products, settings, alTerminar }) {
           </div>
         )}
         {r && r.alDia && !r.frenos.length && <p className={c.bien}>La tienda ya está al día con el {r.ciclo.nombre}.</p>}
-        {r?.deshacer && (
+        {bien && !r.alDia && (
           <>
-            <p className={c.bien}>Tienda actualizada al {r.ciclo.nombre}.</p>
+            {(r.deshacer || r.actualizado) && <p className={c.bien}>Tienda actualizada al {r.ciclo.nombre}.</p>}
             <div className={c.resumen}>
-              <div className={c.cifra}><b>{r.resumen.precios}</b><span>{plural(r.resumen.precios, 'precio', 'precios')}</span></div>
-              <div className={c.cifra}><b>{r.resumen.salen}</b><span>{plural(r.resumen.salen, 'tamaño salió', 'tamaños salieron')}</span></div>
-              <div className={c.cifra}><b>{r.resumen.vuelven}</b><span>{plural(r.resumen.vuelven, 'tamaño volvió', 'tamaños volvieron')}</span></div>
-              <div className={c.cifra}><b>{r.resumen.nuevos}</b><span>{plural(r.resumen.nuevos, 'perfume nuevo', 'perfumes nuevos')}</span></div>
+              <div className={c.cifra}><b>{r.resumen.precios}</b><span>{plural(r.resumen.precios, 'precio cambió', 'precios cambiaron')}</span></div>
+              <div className={c.cifra}><b>{r.resumen.nuevos}</b><span>{plural(r.resumen.nuevos, 'nuevo', 'nuevos')}</span></div>
+              <div className={c.cifra}><b>{r.resumen.vuelven}</b><span>{plural(r.resumen.vuelven, 'volvió', 'volvieron')}</span></div>
+              <div className={c.cifra}><b>{r.resumen.salen}</b><span>{plural(r.resumen.salen, 'salió', 'salieron')}</span></div>
             </div>
-            {(r.promos || []).map((p) => <p key={p.grupo} className={c.ayuda}>Promo cargada: <b>{p.titulo}</b>, el par a {pesos(p.precio_par)}.</p>)}
           </>
         )}
-        {r && r.apartados.length > 0 && !r.frenos.length && (
-          <details className={c.grupo}>
-            <summary>No los toqué<span className={c.grupoCuenta}>{r.apartados.length}</span></summary>
-            <ul className={c.filas}>
-              {r.apartados.map((x) => (
-                <li key={x.codigo} className={c.fila}>
-                  <span className={c.filaNombre}>{x.nombre}</span>
-                  <span className={c.filaDato}><span className={c.mono}>{x.codigo}</span> · {x.motivo}</span>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-        {r && !r.frenos.length && r.avisos.map((a) => <p key={a} className={c.aviso}>{a}</p>)}
-        {r?.deshacer && <button type="button" className={`${s.btn} ${s.btnGhost}`} disabled={Boolean(paso)} onClick={deshacer}>Deshacer esta actualización</button>}
+        {r?.decididas > 0 && !r.pendientes.length && <p className={c.bien}>Listo, no queda nada por decidir.</p>}
       </div>
-      {error && <p className={c.bloqueo} role="alert">No cambié nada: {error}</p>}
+
+      {bien && r.pendientes.length > 0 && <Dudas pendientes={r.pendientes} productos={products} guardando={Boolean(paso)} alGuardar={decidir} />}
+
+      {bien && !r.alDia && GRUPOS.map(([id, titulo]) => r.detalle[id].length > 0 && (
+        <details key={id} className={c.grupo}>
+          <summary>{titulo}<span className={c.grupoCuenta}>{r.detalle[id].length}</span></summary>
+          <ul className={d.cambios}>
+            {r.detalle[id].map((x) => (
+              <li key={x.codigo}>
+                <span>{x.nombre} <small>{x.ml} ml</small></span>
+                {x.despues && <b>{x.antes ? <s>{pesos(x.antes)}</s> : null}{pesos(x.despues)}</b>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+      {bien && (r.avisos.length > 0 || (r.promos || []).length > 0) && (
+        <details className={c.grupo} open>
+          <summary>Para saber</summary>
+          <ul className={d.saber} style={{ padding: '0 14px 14px 32px' }}>
+            {(r.promos || []).map((p) => <li key={p.grupo}>Promo cargada: {p.titulo}, el par a {pesos(p.precio_par)}.</li>)}
+            {r.avisos.map((a) => <li key={a}>{a}</li>)}
+          </ul>
+        </details>
+      )}
+      {r?.deshacer && <button type="button" className={`${s.btn} ${s.btnGhost}`} disabled={Boolean(paso)} onClick={deshacer}>Deshacer esta actualización</button>}
+      {error && <p className={c.bloqueo} role="alert">No se guardó nada: {error}</p>}
     </section>
   );
 }

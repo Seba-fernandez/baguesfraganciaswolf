@@ -188,7 +188,7 @@ export default function Propuesta({ propuesta, productos, decisiones, setDecisio
 
   return (
     <section className={c.paso} aria-labelledby="paso-revisar">
-      <h3 id="paso-revisar" className={c.pasoTitulo}>2. Revisá los cambios</h3>
+      <h3 id="paso-revisar" className={c.pasoTitulo}>Revisá los cambios</h3>
       <div className={c.resumen}>
         <div className={c.cifra}><b>{resumen.precios}</b><span>precios cambian</span></div>
         <div className={c.cifra}><b>{resumen.desactivar}</b><span>tamaños salen</span></div>

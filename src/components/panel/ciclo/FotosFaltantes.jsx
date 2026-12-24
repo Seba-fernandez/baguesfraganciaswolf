@@ -136,7 +136,7 @@ export default function FotosFaltantes({ productos, alCambiar }) {
   const faltan = useMemo(() => fotosQueFaltan(productos, (p) => fotoDe(p)), [productos]);
   return (
     <section className={c.paso} aria-labelledby="paso-fotos">
-      <h3 id="paso-fotos" className={c.pasoTitulo}>3. Fotos que faltan</h3>
+      <h3 id="paso-fotos" className={c.pasoTitulo}>Fotos que faltan</h3>
       {faltan.length === 0 ? (
         <p className={c.bien}>Todos los perfumes activos tienen foto.</p>
       ) : (

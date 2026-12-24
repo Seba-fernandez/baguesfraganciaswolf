@@ -1,0 +1,49 @@
+/* La bandeja de dudas del ciclo. Pensada a 390 px: el nombre manda, los datos
+   van abajo en chico y cada opcion es un renglon entero para el dedo. */
+.bandeja { display: flex; flex-direction: column; gap: 20px; padding-top: 16px; border-top: 1px solid var(--glass-border-strong); }
+.titulo { display: flex; align-items: center; gap: 10px; font-family: var(--font-display), sans-serif; font-size: 18px; font-weight: 700; color: var(--text-primary); }
+.cuenta { min-width: 26px; padding: 2px 7px; border-radius: var(--r-xs); background: var(--gold-bg); border: 1px solid var(--gold-rim); font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
+
+.grupo { display: flex; flex-direction: column; gap: 10px; }
+.grupoTitulo { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+.ayuda { margin-top: -6px; font-size: 13px; line-height: 1.45; color: var(--text-secondary); }
+
+.duda { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--glass-border); }
+.cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.nombre { font-size: 16px; font-weight: 600; line-height: 1.25; color: var(--text-primary); overflow-wrap: anywhere; }
+.datos { margin-top: -4px; font-size: 12.5px; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+.motivo { font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
+.motivo a { display: inline-block; padding: 4px 0; color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+
+.opciones { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.opcion {
+  display: grid; grid-template-columns: 20px 1fr; align-items: center; gap: 2px 14px;
+  min-height: 56px; padding: 10px 14px; border-radius: var(--r-sm); cursor: pointer;
+  background: var(--glass-bg); border: 1px solid var(--glass-border); transition: background 0.2s, border-color 0.2s;
+}
+.opcion:hover { background: var(--glass-bg-hover); }
+.opcion:focus-within { border-color: var(--glass-border-focus); }
+.elegida { background: var(--accent-bg); border-color: var(--accent-rim); }
+
+.opcion input[type='radio'] { grid-row: 1 / span 2; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.precio { font-size: 17px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.precio s { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--text-tertiary); }
+.fuente { font-size: 12.5px; line-height: 1.3; color: var(--text-secondary); }
+.fuente b { font-weight: 600; color: var(--text-primary); }
+.otro { grid-row: 1 / span 2; min-height: 40px; }
+
+.modos { display: grid; gap: 6px; }
+@media (min-width: 640px) { .modos { grid-template-columns: repeat(3, 1fr); } }
+.modo { min-height: 46px; padding: 0 12px; border-radius: var(--r-sm); font-size: 14px; font-weight: 500; background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-secondary); }
+.modoOn { background: var(--accent-bg); border-color: var(--accent-rim); color: var(--text-primary); }
+.campo { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+.dos { display: grid; gap: 10px; }
+@media (min-width: 640px) { .dos { grid-template-columns: 2fr 1fr; } }
+
+/* Que cambio: nombre a la izquierda, precio a la derecha. */
+.cambios { list-style: none; margin: 0; padding: 0 14px 10px; }
+.cambios li { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 10px 0; border-top: 1px solid var(--glass-border); font-size: 14px; color: var(--text-primary); }
+.cambios small { font-size: 12.5px; color: var(--text-tertiary); white-space: nowrap; }
+.cambios b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cambios s { margin-right: 8px; font-weight: 400; font-size: 12.5px; color: var(--text-tertiary); }
+.saber { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.5; color: var(--text-secondary); }

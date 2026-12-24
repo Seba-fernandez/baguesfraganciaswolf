@@ -81,7 +81,8 @@ src/
     promos.js       el 2x1 por grupos
     producto.js     presentaciones, título, pirámide, ahorro
     whatsapp.js     el mensaje del pedido
-    ciclo/          cargar un ciclo desde los PDF
+    ciclo/          cargar un ciclo: leer/ (catálogos, PDF, planilla), decidir/ (qué
+                    entra, qué se consulta, qué frena) y aplicar/ (hablar con la base)
   data/           constantes y fotos.js (índice generado)
   styles/         tienda.css (tienda) y global.css (panel)
 scripts/
@@ -141,12 +142,13 @@ los precios del lado del servidor.
 ## 7. Cargar un ciclo nuevo
 
 Se hace desde el panel: Catálogo > "Cargar ciclo nuevo" > **"Actualizar desde el
-catálogo online"**, o "Subir PDF y actualizar". Un toque y **no pregunta nada** (pedido
-de Sebas, 24/12/2026): no agregar confirmaciones a este camino.
+catálogo online"**, o "Subir PDF y actualizar". Regla de Sebas (24/12/2026): **lo seguro
+entra solo; lo que no es seguro se le trae para que decida**, con las opciones y de
+dónde sale cada una (`Dudas.jsx`). Una duda nunca traba al resto ni entra callada.
 
 - `automatico.js` busca (los catálogos online de las dos líneas, las dos webs, tabla en
-  `src/data/ciclos`, PDF de la carpeta de Drive). `control.js` decide: lo sano **se aplica**, un precio
-  dudoso **se aparta** (queda como estaba y se informa) y un catálogo que no cierra
+  `src/data/ciclos`, PDF de la carpeta de Drive). `control.js` decide: lo sano **se aplica**, una duda
+  **se consulta** (mientras tanto queda como estaba) y un catálogo que no cierra
   **frena todo**. Aplica `aplicar_ciclo()` (respaldo, todo o nada) y se puede deshacer.
 - El visor (`catalogo.bagues.net/C1326` y `/Unlock-C1326`) muestra imágenes, pero su
   buscador contesta código, nombre y precio.

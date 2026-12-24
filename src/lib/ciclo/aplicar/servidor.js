@@ -150,6 +150,19 @@ export async function traerTabla(ciclo) {
   return abrir ? leerTabla(await abrir()) : null;
 }
 
+/** Lo que Sebas ya decidio en la bandeja: [{ clave, codigo, noVender }]. Queda en ciclo_cargas: vale en cualquier equipo. */
+export async function traerDecididas() {
+  const { data, error } = await supabase.from('ciclo_cargas').select('propuesta').not('propuesta->decididas', 'is', null).limit(200);
+  if (error) throw new Error(`No pude leer tus decisiones anteriores: ${error.message}`);
+  return (data || []).flatMap((x) => x.propuesta?.decididas || []);
+}
+
+/** Anota decisiones que no cambian nada en la tienda ("dejar el de hoy", "no lo vendo"). */
+export async function anotarDecididas(decididas) {
+  const { error } = await supabase.from('ciclo_cargas').insert({ archivos: [], lectura: {}, propuesta: { decididas } });
+  if (error) throw new Error(`No se pudo guardar tu decisión: ${error.message}`);
+}
+
 /** Deja `promos` como settings.promos_ciclo. La base guarda una copia antes. */
 export async function guardarPromos(promos) {
   const { error } = await supabase.rpc('aplicar_ciclo', paramsDeAplicar({ promosCiclo: promos }));

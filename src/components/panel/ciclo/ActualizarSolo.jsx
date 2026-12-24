@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { traerPendientes } from '../../../lib/ciclo/aplicar/servidor.js';
 import { actualizarCatalogo, deshacerCatalogo, guardarDecisiones } from '../../../lib/ciclo/aplicar/automatico.js';
 import { pesos } from '../../../lib/format';
 import s from '../panel.module.css';
@@ -16,6 +17,15 @@ export default function ActualizarSolo({ products, settings, alTerminar }) {
   const [r, setR] = useState(null);
   const [error, setError] = useState(null);
   const [volvio, setVolvio] = useState(false);
+
+  // Al abrir: lo que el bot dejo para decidir, sin tener que tocar nada.
+  useEffect(() => {
+    let vigente = true;
+    traerPendientes().then((guardadas) => {
+      if (vigente && guardadas.length) setR((a) => a || { guardadas: true, frenos: [], alDia: true, pendientes: guardadas, avisos: [], promos: null });
+    }).catch(() => { /* sin esto la pantalla anda igual: el boton las vuelve a encontrar */ });
+    return () => { vigente = false; };
+  }, []);
 
   async function correr(tarea) {
     setError(null);
@@ -51,7 +61,7 @@ export default function ActualizarSolo({ products, settings, alTerminar }) {
   return (
     <section className={c.paso} aria-labelledby="actualizar">
       <h3 id="actualizar" className={c.pasoTitulo}>Actualizar catálogo</h3>
-      <p className={c.ayuda}>Lo que está claro se actualiza solo. Lo que tenga dudas te lo muestro para que decidas.</p>
+      <p className={c.ayuda}>Un bot lo revisa todos los días a la mañana. Si no querés esperar, tocá el botón. Lo que tenga dudas te lo muestro acá para que decidas.</p>
       <button type="button" className={`${s.btn} ${s.btnPrimary}`} disabled={Boolean(paso) || !products.length} onClick={() => actualizar()}>
         {paso ? 'Trabajando…' : 'Actualizar desde el catálogo online'}
       </button>
@@ -71,7 +81,7 @@ export default function ActualizarSolo({ products, settings, alTerminar }) {
             {r.frenos.map((x) => <p key={x}>{x}</p>)}
           </div>
         )}
-        {r && r.alDia && !r.frenos.length && <p className={c.bien}>La tienda ya está al día con el {r.ciclo.nombre}.</p>}
+        {r && r.alDia && !r.guardadas && !r.frenos.length && <p className={c.bien}>La tienda ya está al día con el {r.ciclo.nombre}.</p>}
         {bien && !r.alDia && (
           <>
             {(r.deshacer || r.actualizado) && <p className={c.bien}>Tienda actualizada al {r.ciclo.nombre}.</p>}

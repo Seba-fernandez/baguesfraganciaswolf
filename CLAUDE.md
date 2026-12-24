@@ -89,7 +89,7 @@ scripts/
   fotos/          componer.mjs + fuentes.json: el pipeline de fotos
   rediseno/       hero horneado (hornear_hero.py, hornear_hero_navidad.py)
   prerender.mjs   pega la portada en dist/index.html
-  vigilancia/     la alarma de precios contra las webs de las proveedoras
+  bot/            el bot diario del catálogo
 supabase/migrations/  esquema, RLS, aplicar_ciclo
 ```
 
@@ -157,9 +157,16 @@ dónde sale cada una (`Dudas.jsx`). Una duda nunca traba al resto ni entra calla
 - `scripts/qa/control.test.mjs` rompe 3.000 catálogos al azar: si se toca el control,
   tiene que seguir pasando.
 
-El 2x1 se pone y se saca en la misma pantalla. `.github/workflows/vigilar-precios.yml`
-compara todos los días la tienda con los catálogos online y avisa con un issue.
-La función `tiendas` se despliega aparte del sitio (conector de Supabase, con `visor.js`).
+El 2x1 se pone y se saca en la misma pantalla.
+
+**El bot** (`.github/workflows/bot-catalogo.yml`, `scripts/bot/`) hace todo esto solo cada
+mañana: cambia de ciclo cuando vence el anterior, lee las páginas como imagen para sacar
+los tachados, avisa por issue y deja las dudas en el panel. `decidir/bot.js` cuida que
+**no pise un precio que Sebas cambió a mano**. Entra a la base por la función
+`bot-catalogo`, que solo acepta el token de ese workflow en `main`: no hay claves guardadas.
+Si se renombra el workflow o el repo, cambiar `bot-catalogo/github.js`.
+
+Las funciones `tiendas` y `bot-catalogo` se despliegan aparte del sitio (conector de Supabase).
 
 ## 8. Fotos
 

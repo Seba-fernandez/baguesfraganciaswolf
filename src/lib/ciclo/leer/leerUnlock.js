@@ -41,7 +41,7 @@ function tituloCercano(items, c) {
  * MENOR: quedarse con uno solo hizo cobrar las minis a precio de lista.
  */
 function cartelesDeMinis(items, precios) {
-  const rotulos = items.filter((i) => /FRAGANCIAS\s+MINI/i.test(i.s));
+  const rotulos = items.filter((i) => /FRAGANCIAS\s*MINI/i.test(i.s));
   for (const f of items.filter((i) => /^\s*FRAGANCIAS\s*$/i.test(i.s))) {
     if (items.some((m) => /^\s*MINIS?\s*$/i.test(m.s) && Math.abs(m.x - f.x) <= 80 && Math.abs(m.y - f.y) <= 30)) rotulos.push(f);
   }

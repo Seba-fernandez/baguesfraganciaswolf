@@ -1,0 +1,61 @@
+# El bot del catalogo: todos los dias lee los catalogos online de Bagués y Unlock y
+# deja la tienda al dia (scripts/bot/actualizar.mjs). Lo seguro lo aplica; lo dudoso
+# aparece en el panel, en "Para que decidas". Si paso algo, abre un aviso (issue) y
+# GitHub lo manda por mail. Reemplaza a la vieja alarma de precios.
+#
+# Sin claves guardadas: `id-token: write` le da a cada corrida un token firmado por
+# GitHub que la funcion "bot-catalogo" de Supabase comprueba.
+name: Bot del catálogo
+
+on:
+  schedule:
+    - cron: '41 12 * * *'   # todos los dias, 9:41 de Argentina
+  workflow_dispatch:
+    inputs:
+      ensayo:
+        description: 'Ensayo: mostrar qué haría, sin tocar la tienda'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+  id-token: write
+
+concurrency:
+  group: bot-catalogo
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Actualizar
+        env:
+          ENSAYO: ${{ inputs.ensayo && '--ensayo' || '' }}
+        run: node scripts/bot/actualizar.mjs aviso.json $ENSAYO
+      - name: Avisar
+        if: always() && !inputs.ensayo
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const corrida = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const { aviso, quedaAlgo } = fs.existsSync('aviso.json')
+              ? JSON.parse(fs.readFileSync('aviso.json', 'utf8'))
+              : { aviso: { titulo: 'El bot del catálogo falló', cuerpo: `La tienda quedó como estaba. Vuelve a probar mañana.\n\nDetalle: ${corrida}` }, quedaAlgo: true };
+            const { data: abiertos } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'catalogo' });
+            const cerrar = (i) => github.rest.issues.update({ ...context.repo, issue_number: i.number, state: 'closed' });
+            if (aviso && !abiertos.some((i) => i.title === aviso.titulo)) {
+              await github.rest.issues.create({ ...context.repo, title: aviso.titulo, body: aviso.cuerpo, labels: ['catalogo'] });
+              for (const i of abiertos) await cerrar(i);
+            } else if (!aviso && !quedaAlgo) {
+              for (const i of abiertos) await cerrar(i);
+            }

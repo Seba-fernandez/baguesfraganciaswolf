@@ -12,7 +12,6 @@ import { leerCatalogoVisor, esCicloDelVisor } from '../../supabase/functions/tie
 import { prepararCiclo, typeDeFicha, cierreSiguiente, leerBaguesOnline, leerUnlockOnline } from '../../src/lib/ciclo/decidir/preparar.js';
 import { nuevosParaAplicar } from '../../src/lib/ciclo/decidir/panel.js';
 import { idDelPdf, pedirPdf } from '../../supabase/functions/tiendas/drive.js';
-import { diferencias } from '../vigilancia/diferencias.mjs';
 
 let n = 0;
 const ok = async (nombre, fn) => { await fn(); n++; console.log(`  ok  ${nombre}`); };
@@ -139,13 +138,6 @@ await ok('sin ml en el PDF valen los de la base; un nuevo sin precio se puede de
   assert.equal(p.grupos.nuevos.length, 0);
 });
 
-await ok('alarma: compara las dos lineas por codigo', () => {
-  const unlock = [{ codigo: '20280001', nombre: 'UNLOCK *LF* 100 ML', precio: 39000 }, { codigo: '20280002', nombre: 'UNLOCK *LF* 25 ML', precio: 20000 }, { codigo: '20280009', nombre: 'UNLOCK G*M* 100 ML', precio: 30000 }];
-  const d = diferencias(BASE, [VISOR, unlock]);
-  assert.deepEqual(d.precios.map((x) => [x.codigo, x.tienda, x.proveedora]), [['20280001', 40000, 39000], ['10280001', 24000, 20000]]);
-  assert.deepEqual(d.nuevos.map((x) => x.codigo), ['10280003', '20280009']);
-  assert.deepEqual(diferencias(BASE, [null, null]).precios, []);
-});
 await ok('Unlock online: tachados, y un tamaño nuevo reconocido por su nombre tapado', () => {
   const online = [
     { codigo: '20280001', nombre: 'UNLOCK *LF* 100 ML', precio: 39000, pagina: 2 },

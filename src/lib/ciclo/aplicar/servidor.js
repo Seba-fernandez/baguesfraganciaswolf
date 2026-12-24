@@ -157,6 +157,16 @@ export async function traerDecididas() {
   return (data || []).flatMap((x) => x.propuesta?.decididas || []);
 }
 
+/** Las dudas que dejo la ultima lectura (del bot o del boton) y que todavia no se contestaron. */
+export async function traerPendientes() {
+  const { data, error } = await supabase.from('ciclo_cargas').select('propuesta').not('propuesta->pendientes', 'is', null).order('creada_en', { ascending: false }).limit(1);
+  if (error) throw new Error(`No pude leer las dudas guardadas: ${error.message}`);
+  const pendientes = data?.[0]?.propuesta?.pendientes || [];
+  if (!pendientes.length) return [];
+  const ya = new Set((await traerDecididas()).map((x) => x.clave));
+  return pendientes.filter((x) => !ya.has(x.clave));
+}
+
 /** Anota decisiones que no cambian nada en la tienda ("dejar el de hoy", "no lo vendo"). */
 export async function anotarDecididas(decididas) {
   const { error } = await supabase.from('ciclo_cargas').insert({ archivos: [], lectura: {}, propuesta: { decididas } });

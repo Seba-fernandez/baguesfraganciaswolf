@@ -2,7 +2,7 @@
 //
 // Su tienda no publica el codigo y tapa letras con "*" ("CHL*E"): se empareja
 // por nombre tapado y ml. Si no empareja con UNO solo, no opina. La usan el
-// control de la carga (control.js) y la alarma (scripts/vigilancia).
+// control de la carga (control.js) y el bot (bot.js).
 const plano = (t) => String(t || '').toUpperCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[^A-Z0-9*]+/g, ' ').trim();
 const nombreTapado = (t) => plano(t).replace(/\b(MINI|UNLOCK|\d+ ?ML)\b/g, '').replace(/\s+/g, ' ').trim();
 // "*" es cualquier letra; el resto ya son solo A-Z, 0-9 y espacios (nada que escapar).
